@@ -91,3 +91,7 @@
 ---
 
 *Проект: [github.com/x2v0/goshell-android](https://github.com/x2v0/goshell-android)*
+
+## Примеры приложений на этом конструкторе
+
+- **mtapi** — [исходники](https://github.com/x2v0/mtapi) · [демо](https://x2v0.github.io/mtapi/demo/)
