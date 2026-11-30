@@ -84,7 +84,7 @@ make apk                      # -> build/myapp.apk
 make install                  # -> termux-open build/myapp.apk
 ```
 
-20 секунд — и APK на экране. Никакого Android Studio.
+17 секунд — и APK на экране. Никакого Android Studio.
 
 ![Сборка в Termux](https://x2v0.github.io/blog/habr/termux-build.jpg)
 *Скриншот: сборка APK прямо в терминале Termux на телефоне — 16.7 секунды.*
@@ -92,7 +92,7 @@ make install                  # -> termux-open build/myapp.apk
 
 ![demo2 — Hello from shell](https://x2v0.github.io/blog/habr/demo2.jpg)
 
-*Скриншот: приложение `demo2`, собранное на телефоне за 20 секунд.*
+*Скриншот: приложение `demo2`, собранное на телефоне за 17 секунд.*
 
 Структура приложения:
 
