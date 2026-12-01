@@ -57,3 +57,5 @@ DSH сегодня — это сырой, но невероятно мощный
 ![Демонстрация работы DSH на Android](img/demo2.jpg)
 
 ![mtapi: локальный сервер внутри WebView](img/mtapi.jpg)
+
+![GitHub Actions: сборка DSH в облаке](img/actions-run.jpg)
