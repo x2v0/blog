@@ -52,8 +52,8 @@ DSH сегодня — это сырой, но невероятно мощный
 
 ## Иллюстрации
 
-![Termux: процесс сборки DSH на телефоне](habr/termux-build.jpg)
+![Termux: процесс сборки DSH на телефоне](img/termux-build.jpg)
 
-![Демонстрация работы DSH на Android](habr/demo2.jpg)
+![Демонстрация работы DSH на Android](img/demo2.jpg)
 
-![mtapi: локальный сервер внутри WebView](habr/mtapi.jpg)
+![mtapi: локальный сервер внутри WebView](img/mtapi.jpg)
