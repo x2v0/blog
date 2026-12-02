@@ -361,7 +361,7 @@ pre, code {
                         <button class="btn" id="toggle-btn-${idx}" onclick="togglePost(${idx})">Читать полностью</button>
                         <button class="btn" onclick="copyLink(event, '${node.id}')">🔗 Поделиться</button>
                         <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
-                        <a href="comments.html?id=${node.id}" class="btn">💬 Комментарии</a>
+                        <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
                     </div>
                 `;
                 
@@ -386,12 +386,86 @@ pre, code {
             render(filtered);
         });
 
+        // --- Счетчики Discussions ---
+        async function loadCounters() {
+            const cacheKey = 'github_counters';
+            const cacheTimeKey = 'github_counters_time';
+            const now = new Date().getTime();
+
+            let counters = null;
+            const cachedTime = localStorage.getItem(cacheTimeKey);
+            if (cachedTime && (now - parseInt(cachedTime) < 3600000)) {
+                counters = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+            }
+
+            if (!counters) {
+                const query = `
+                    query {
+                        repository(owner: "x2v0", name: "x2v0.github.io") {
+                            discussions(first: 100) {
+                                nodes {
+                                    number
+                                    comments { totalCount }
+                                    reactions { totalCount }
+                                }
+                            }
+                        }
+                    }
+                `;
+                try {
+                    const res = await fetch('https://api.github.com/graphql', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query })
+                    });
+                    const json = await res.json();
+                    if (json.data && json.data.repository.discussions.nodes) {
+                        counters = {};
+                        json.data.repository.discussions.nodes.forEach(d => {
+                            counters[d.number] = {
+                                comments: d.comments.totalCount,
+                                reactions: d.reactions.totalCount
+                            };
+                        });
+                        localStorage.setItem(cacheKey, JSON.stringify(counters));
+                        localStorage.setItem(cacheTimeKey, now.toString());
+                    } else {
+                        console.warn('GitHub API response:', json);
+                        return;
+                    }
+                } catch (e) {
+                    console.error('Ошибка загрузки счетчиков:', e);
+                    return;
+                }
+            }
+
+            if (!counters) return;
+
+            allPosts.forEach((post, idx) => {
+                const discNum = post.discussion_number;
+                if (!discNum || !counters[discNum]) return;
+
+                const c = counters[discNum];
+
+                const toggleBtn = document.getElementById(`toggle-btn-${idx}`);
+                if (toggleBtn && c.reactions > 0) {
+                    toggleBtn.innerHTML += ` <span style="opacity: 0.7; font-size: 0.9em;">(🔥 ${c.reactions})</span>`;
+                }
+
+                const commBtn = document.getElementById(`comment-btn-${idx}`);
+                if (commBtn && c.comments > 0) {
+                    commBtn.innerHTML += ` <span style="opacity: 0.7; font-size: 0.9em;">(${c.comments})</span>`;
+                }
+            });
+        }
+
         // Загрузка данных
         fetch('./tree.json?v=' + Date.now())
             .then(r => r.json())
             .then(data => {
                 allPosts = data;
                 render(data);
+                loadCounters();
 
                 // Авто-скролл и раскрытие, если есть хэш
                 if (window.location.hash) {
