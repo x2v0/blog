@@ -294,156 +294,31 @@ pre, code {
 
         // Функция копирования ссылки на пост
 
-        function copyPostText(event, id) {
-    const node = allPosts.find(p => p.id === id);
-    if (!node) return;
-    
-    // Пытаемся взять полный текст из загруженного контейнера, если он есть
-    const fullContainer = document.getElementById('full-' + id);
-    let text = '';
-    
-    if (fullContainer && fullContainer.innerText.trim().length > 50) {
-        text = fullContainer.innerText;
-    } else {
-        // Иначе копируем превью
-        text = node.excerpt || node.title;
-    }
-    
-    navigator.clipboard.writeText(text).then(() => {
-        if (event && event.target) {
-            const originalText = event.target.innerText;
-            event.target.innerText = '✅ Скопировано';
-            setTimeout(() => { event.target.innerText = originalText; }, 2000);
+        function copyPostText(e, postId) {
+        if (e) e.preventDefault();
+        
+        const node = allPosts.find(p => p.id === postId);
+        if (!node) return;
+        
+        const fullContainer = document.getElementById('full-' + postId);
+        let text = '';
+        
+        if (fullContainer && fullContainer.innerText.trim().length > 50) {
+            text = fullContainer.innerText;
+        } else {
+            text = node.excerpt || node.title;
         }
-    });
-}
-            
-            const post = allPosts.find(p => p.id === postId);
-            if (!post) {
-                alert('Ошибка: пост не найден в базе.');
-                return;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            if (e && e.target) {
+                const originalText = e.target.innerText;
+                e.target.innerText = '✅ Скопировано';
+                setTimeout(() => { e.target.innerText = originalText; }, 2000);
             }
-
-            const text = (post.subject || '') + "\n\n" + (post.body || '');
-            
-            // «Дедовский» метод, который работает на 100% на любых устройствах
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.top = '-9999px';
-            document.body.appendChild(textarea);
-            textarea.focus();
-            textarea.select();
-            
-            try {
-                const successful = document.execCommand('copy');
-                if (successful) {
-                    alert('Текст поста скопирован!');
-                } else {
-                    alert('Не удалось скопировать. Попробуйте выделить текст вручную.');
-                }
-            } catch (err) {
-                alert('Ошибка копирования: ' + err);
-            }
-            
-            document.body.removeChild(textarea);
-        }
-
-        function copyLink(e, postId) {
-            e.preventDefault();
-            let baseUrl = window.location.origin + window.location.pathname;
-            if (baseUrl.endsWith('index.html')) baseUrl = baseUrl.replace('index.html', '');
-            if (!baseUrl.endsWith('/')) baseUrl += '/';
-            const url = baseUrl + '#' + postId;
-            
-            navigator.clipboard.writeText(url).then(() => {
-                alert('Ссылка на статью скопирована!');
-            }).catch(() => {
-                prompt('Скопируйте ссылку вручную:', url);
-            });
-        }
-
-        // Функция переключения полного текста
-        function togglePost(idx) {
-            const preview = document.getElementById(`preview-${idx}`);
-            const full = document.getElementById(`full-${idx}`);
-            const btn = document.getElementById(`toggle-btn-${idx}`);
-            
-            if (full.style.display === 'block') {
-                full.style.display = 'none';
-                preview.style.display = 'block';
-                btn.innerText = 'Читать полностьюю';
-            } else {
-                full.style.display = 'block';
-                preview.style.display = 'none';
-                btn.innerText = 'Свернуть';
-            }
-        }
-
-        // Рендер постов
-        function render(nodes) {
-            const feed = document.getElementById('feed');
-            feed.innerHTML = '';
-            
-            if (nodes.length === 0) {
-                feed.innerHTML = '<p>Ничего не найдено.</p>';
-                return;
-            }
-
-            nodes.forEach((node, idx) => {
-                const div = document.createElement('div');
-                div.className = 'post-node';
-                div.id = node.id;
-
-                const cleanBody = (node.excerpt || '').replace(/^#+\s+/gm, '').replace(/\*\*/g, '');
-                const preview = cleanBody.substring(0, 200) + '...';
-                let fullHtml = node.excerpt || '';
-                fullHtml = fullHtml.replace(/^#\s+.*$/m, '');
-                
-                if (typeof marked !== 'undefined') {
-                    fullHtml = marked.parse(fullHtml);
-        if (typeof hljs !== 'undefined') { setTimeout(() => hljs.highlightAll(), 50); }
-                }
-
-                div.innerHTML = `
-                    <div class="post-header">
-                        <span class="post-author">x2v0</span>
-                        <span>${node.date}</span>
-                    </div>
-                    <div class="post-subject">${highlight(node.title, currentQuery)}</div>
-                    <div class="post-preview" id="preview-${idx}">${highlight(preview, currentQuery)}</div>
-                    <div class="post-full" id="full-${idx}">${fullHtml}</div>
-                    <div class="actions">
-                        <button class="btn" id="toggle-btn-${idx}" onclick="loadFullPost('${node.slug}', 'full-${idx}', ${idx})">Читать полностьюю</button>
-                        <button class="btn" onclick="copyLink(event, '${node.id}')">🔗 Поделиться</button>
-                        <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
-                        <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
-                    </div>
-                `;
-                
-                // Добавляем кнопку Giscus в админ-режиме
-                if (window.location.search.includes('admin=1')) {
-                    const adminBtn = document.createElement('div');
-                    adminBtn.innerHTML = `<a href="https://github.com/x2v0/blog/discussions" target="_blank" class="giscus-btn">⚙️ Управление комментариями (GitHub)</a>`;
-                    div.appendChild(adminBtn);
-                }
-
-                feed.appendChild(div);
-            });
-        }
-
-        // Поиск
-        document.getElementById('search-input').addEventListener('input', (e) => {
-            currentQuery = e.target.value.toLowerCase();
-            const filtered = allPosts.filter(p => 
-                (p.title || '').toLowerCase().includes(currentQuery) || 
-                (p.excerpt || '').toLowerCase().includes(currentQuery)
-            );
-            render(filtered);
         });
+    }
 
-        // --- Счетчики Discussions ---
-        async function loadCounters() {
+    async function loadCounters() {
             const cacheKey = 'github_counters';
             const cacheTimeKey = 'github_counters_time';
             const now = new Date().getTime();
