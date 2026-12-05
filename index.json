@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-30",
+    "slug": "test-dublirovaniya-v-telegram",
+    "title": "Тест дублирования в Telegram",
+    "author": "x2v0",
+    "date": "2026-12-05 20:47",
+    "excerpt": "Этот пост создан, чтобы проверить, как работает отправка полного текста в канал `@x2v0_blog`.  Если вы читаете это сообщение в Telegram, значит, наш б...",
+    "discussion_number": null
+  },
+  {
     "id": "post-29",
     "slug": "polnyy-avtopilot-telegram-i-git-v-publish-py",
     "title": "Полный автопилот: Telegram и Git в publish.py",
