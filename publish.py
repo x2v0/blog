@@ -119,21 +119,35 @@ def send_to_telegram(title, excerpt, body, slug):
         image_path = img_match.group(1) if img_match else None
         if image_path and not os.path.exists(image_path):
             image_path = None
+            
+        # Убираем markdown картинки из текста
+        clean_body = re.sub(r'!\[.*?\]\(.*?\)', '', body).strip() if image_path else body
         
-        # В Telegram отправляем чистый текст без лишних символов
-        final_text = f'<b>{title}</b>\n\n{excerpt}\n\n<a href="https://x2v0.github.io/blog/#{slug}">👉 Читать полностью на сайте</a>'
+        # Конвертируем весь текст в HTML (с кодом)
+        html_body = md_to_tg_html(clean_body).strip()
+        footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>👉 Читать полностью на сайте</a>"
+        final_text = f'<b>{title}</b>\n\n{html_body}{footer}'
         
-        if image_path and len(final_text) < 1000:
+        # Если текст слишком длинный для Telegram (больше 4000), отправляем превью
+        if len(final_text) > 4000:
+            print('⚠️ Текст слишком длинный, отправляем превью.')
+            html_excerpt = md_to_tg_html(excerpt).strip()
+            final_text = f'<b>{title}</b>\n\n{html_excerpt}{footer}'
+        
+        if image_path and len(final_text) < 1024:
             send_telegram_photo(token, channel_id, image_path, final_text)
-            print('✅ Анонс с картинкой отправлен в Telegram!')
+            print('✅ Пост с картинкой отправлен в Telegram!')
         else:
+            if image_path:
+                send_telegram_photo(token, channel_id, image_path, f'<b>{title}</b>')
+                time.sleep(2)
             url = f'https://api.telegram.org/bot{token}/sendMessage'
             data = urllib.parse.urlencode({
                 'chat_id': channel_id, 'text': final_text,
                 'parse_mode': 'HTML', 'disable_web_page_preview': 'true'
             }).encode('utf-8')
             urllib.request.urlopen(urllib.request.Request(url, data=data))
-            print('✅ Текстовый анонс отправлен в Telegram!')
+            print('✅ Текстовый пост отправлен в Telegram!')
     except Exception as e:
         print(f'⚠️ Ошибка Telegram: {e}')
 
