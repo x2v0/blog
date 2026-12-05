@@ -1,5 +1,13 @@
 [
   {
+    "id": "post-28",
+    "slug": "kak-my-spasli-blog-ot-bez-nazvaniya-refaktoring-st",
+    "title": "Как мы спасли блог от «Без названия»: рефакторинг статики на коленке",
+    "date": "2026-12-05 16:30",
+    "excerpt": "Любой статический блог начинается с простого JSON-файла. Но когда в нем накапливается 30+ постов, а скрипт публикации работает по принципу «только доб...",
+    "discussion_number": null
+  },
+  {
     "id": "post-27",
     "slug": "a-v-popugayakh-ya-dlinnee-ili-deep-math-to-measure",
     "title": "А, в попугаях — я длиннее, или Deep Math to measure Deep Sick Patient",
