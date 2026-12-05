@@ -64,13 +64,35 @@ def generate_rss():
     print('✅ rss.xml обновлен.')
 
 def md_to_tg_html(text):
+    import re
+    # 1. Вырезаем все блоки кода ```...``` и сохраняем их в список
+    code_blocks = []
+    def save_code_block(match):
+        lang = match.group(1)
+        code = match.group(2)
+        # Экранируем HTML внутри самого кода, чтобы Telegram его не сломал
+        code = code.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        code_blocks.append(code)
+        return f"{{CODE_BLOCK_{len(code_blocks)-1}}}" # Вставляем временный маркер
+
+    # Ищем блоки кода с указанием языка или без
+    text = re.sub(r'```(\w*)\n(.*?)```', save_code_block, text, flags=re.DOTALL)
+
+    # 2. Экранируем оставшийся текст (вне блоков кода)
     text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-    text = re.sub(r'```(\w*)\n(.*?)```', r'<pre><code class="language-\1">\2</code></pre>', text, flags=re.DOTALL)
+
+    # 3. Применяем форматирование Markdown
     text = re.sub(r'^# (.*?)$', r'<b>\1</b>', text, flags=re.MULTILINE)
     text = re.sub(r'^## (.*?)$', r'<b>\1</b>', text, flags=re.MULTILINE)
     text = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', text)
     text = re.sub(r'\*(.*?)\*', r'<i>\1</i>', text)
     text = re.sub(r'`(.*?)`', r'<code>\1</code>', text)
+
+    # 4. Возвращаем блоки кода на место, оборачивая их в <pre><code>
+    for i, code in enumerate(code_blocks):
+        block_html = f'<pre><code>{code}</code></pre>'
+        text = text.replace(f"{{CODE_BLOCK_{i}}}", block_html)
+
     return text
 
 def send_telegram_photo(token, chat_id, image_path, caption):
