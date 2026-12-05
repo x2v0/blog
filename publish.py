@@ -111,6 +111,33 @@ def send_telegram_photo(token, chat_id, image_path, caption):
     req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
     urllib.request.urlopen(req)
 
+def get_tg_teaser(title, body):
+    # Удаляем заголовок из начала body, если он есть
+    if body.startswith('#'):
+        body_lines = body.split('\n')
+        if body_lines[0].strip('# ').strip() == title:
+            body = '\n'.join(body_lines[1:]).strip()
+            
+    limit = 500
+    if len(body) <= limit:
+        return re.sub(r'!\[.*?\]\(.*?\)', '', body).strip()
+        
+    teaser = body[:limit]
+    
+    # Проверяем, не разорвали ли мы блок кода ```
+    if teaser.count('```') % 2 != 0:
+        end_code = body.find('```', limit)
+        if end_code != -1:
+            teaser = body[:end_code+3]
+            
+    # Убираем markdown картинок из превью
+    teaser = re.sub(r'!\[.*?\]\(.*?\)', '', teaser).strip()
+    
+    if len(teaser) < len(body):
+        teaser += '\n\n...'
+        
+    return teaser
+
 def send_to_telegram(title, excerpt, body, post_id):
     try:
         token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
@@ -121,7 +148,10 @@ def send_to_telegram(title, excerpt, body, post_id):
         if image_path and not os.path.exists(image_path):
             image_path = None
             
-        html_excerpt = md_to_tg_html(excerpt).strip()
+        # Генерируем умный тизер
+        teaser = get_tg_teaser(title, body)
+        html_excerpt = md_to_tg_html(teaser).strip()
+        
         title_link = f'<a href="https://x2v0.github.io/blog/#{post_id}"><b>{title}</b></a>'
         footer = f"\n\n<a href='https://x2v0.github.io/blog/#{post_id}'>👉 Читать полностью на сайте</a>"
         final_text = f'{title_link}\n\n{html_excerpt}{footer}'
