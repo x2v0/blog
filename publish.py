@@ -112,12 +112,18 @@ def send_telegram_photo(token, chat_id, image_path, caption):
     urllib.request.urlopen(req)
 
 def get_tg_teaser(title, body):
-    # Удаляем заголовок из начала body, если он есть
+    body = body.strip()
+    
+    # 1. Удаляем заголовок из начала body (если он там есть с решеткой)
     if body.startswith('#'):
-        body_lines = body.split('\n')
-        if body_lines[0].strip('# ').strip() == title:
-            body = '\n'.join(body_lines[1:]).strip()
-            
+        lines = body.split('\n')
+        if lines[0].strip('# ').strip() == title:
+            body = '\n'.join(lines[1:]).strip()
+    
+    # 2. Если заголовок просто повторяется в начале текста без решетки
+    if body.startswith(title):
+        body = body[len(title):].strip()
+        
     limit = 300
     if len(body) <= limit:
         return re.sub(r'!\[.*?\]\(.*?\)', '', body).strip()
