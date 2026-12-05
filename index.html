@@ -242,6 +242,26 @@ pre, code {
             .toc-container a { color: #0288d1 !important; text-decoration: none; }
             .toc-container a:hover { text-decoration: underline; }
         </style>
+
+        <style>
+            /* Разрешаем карточкам растягиваться на всю высоту */
+            .post, .card, .post-full {
+                max-height: none !important;
+                overflow: visible !important;
+                height: auto !important;
+            }
+            /* Убираем гигантские шрифты внутри постов */
+            .post-full h1, .post-full h2, .post-full h3 {
+                font-size: 1.2em !important;
+                margin-top: 15px;
+                margin-bottom: 10px;
+            }
+            .post-full p, .post-full li {
+                font-size: 1rem !important;
+                line-height: 1.6 !important;
+                margin-bottom: 10px !important;
+            }
+        </style>
 </head>
 <body>
     <div class="container">
@@ -274,13 +294,29 @@ pre, code {
 
         // Функция копирования ссылки на пост
 
-        function copyPostText(e, postId) {
-            if (e) e.preventDefault();
-            
-            if (typeof allPosts === 'undefined') {
-                alert('Ошибка: массив постов не загружен.');
-                return;
-            }
+        function copyPostText(event, id) {
+    const node = allPosts.find(p => p.id === id);
+    if (!node) return;
+    
+    // Пытаемся взять полный текст из загруженного контейнера, если он есть
+    const fullContainer = document.getElementById('full-' + id);
+    let text = '';
+    
+    if (fullContainer && fullContainer.innerText.trim().length > 50) {
+        text = fullContainer.innerText;
+    } else {
+        // Иначе копируем превью
+        text = node.excerpt || node.title;
+    }
+    
+    navigator.clipboard.writeText(text).then(() => {
+        if (event && event.target) {
+            const originalText = event.target.innerText;
+            event.target.innerText = '✅ Скопировано';
+            setTimeout(() => { event.target.innerText = originalText; }, 2000);
+        }
+    });
+}
             
             const post = allPosts.find(p => p.id === postId);
             if (!post) {
