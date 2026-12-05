@@ -111,7 +111,7 @@ def send_telegram_photo(token, chat_id, image_path, caption):
     req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
     urllib.request.urlopen(req)
 
-def send_to_telegram(title, excerpt, body, slug):
+def send_to_telegram(title, excerpt, body, post_id):
     try:
         token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
         channel_id = open(os.path.expanduser('~/.tg_channel_id'), 'r').read().strip()
@@ -126,13 +126,13 @@ def send_to_telegram(title, excerpt, body, slug):
         # Конвертируем весь текст в HTML (с кодом)
         html_body = md_to_tg_html(clean_body).strip()
         footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>👉 Читать полностью на сайте</a>"
-        final_text = f'<b>{title}</b>\n\n{html_body}{footer}'
+        final_text = f'<a href="https://x2v0.github.io/blog/#{post_id}"><b>{title}</b></a>\n\n{html_body}{footer}'
         
         # Если текст слишком длинный для Telegram (больше 4000), отправляем превью
         if len(final_text) > 4000:
             print('⚠️ Текст слишком длинный, отправляем превью.')
             html_excerpt = md_to_tg_html(excerpt).strip()
-            final_text = f'<b>{title}</b>\n\n{html_excerpt}{footer}'
+        final_text = f'<a href="https://x2v0.github.io/blog/#{post_id}"><b>{title}</b></a>\n\n{html_body}{footer}'
         
         if image_path and len(final_text) < 1024:
             send_telegram_photo(token, channel_id, image_path, final_text)
@@ -221,7 +221,7 @@ with open('index.json', 'w', encoding='utf-8') as f:
 
 generate_rss()
 generate_sitemap()
-send_to_telegram(title, excerpt, body, slug)
+send_to_telegram(title, excerpt if not existing else existing["excerpt"], body, post_id)
 
 print('📦 Отправляем на GitHub...')
 try:
