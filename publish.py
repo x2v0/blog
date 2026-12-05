@@ -18,6 +18,19 @@ def slugify(text):
     res = re.sub(r'[^a-z0-9]+', '-', res).strip('-')
     return res[:50]
 
+def generate_sitemap():
+    urlset = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    urlset += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    urlset += '  <url>\n'
+    urlset += '    <loc>https://x2v0.github.io/blog/</loc>\n'
+    urlset += '    <changefreq>daily</changefreq>\n'
+    urlset += '    <priority>1.0</priority>\n'
+    urlset += '  </url>\n'
+    urlset += '</urlset>\n'
+    with open('sitemap.xml', 'w', encoding='utf-8') as f:
+        f.write(urlset)
+    print('✅ sitemap.xml обновлен.')
+
 def generate_rss():
     if not os.path.exists('index.json'):
         return
@@ -181,6 +194,7 @@ with open('index.json', 'w', encoding='utf-8') as f:
 
 # Генерируем RSS перед отправкой
 generate_rss()
+    generate_sitemap()
 
 send_to_telegram(title, body, slug)
 
