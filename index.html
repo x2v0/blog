@@ -267,6 +267,7 @@ pre, code {
     <div class="container">
         <header>
             <h1>Блог</h1>
+            <button id="theme-toggle" style="background:none; border:none; font-size:1.5rem; cursor:pointer; padding: 0 10px; color: var(--text);">🌙</button>
         </header>
         
         
@@ -282,7 +283,25 @@ pre, code {
     </div>
 
     <script>
+        
+        // Логика переключения темы
+        const themeToggle = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        if (themeToggle) {
+            themeToggle.innerText = currentTheme === 'dark' ? '🌙' : '☀️';
+            themeToggle.addEventListener('click', () => {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const newTheme = isDark ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                themeToggle.innerText = newTheme === 'dark' ? '🌙' : '☀️';
+            });
+        }
+
         let allPosts = [];
+
         let currentQuery = '';
 
         // Функция подсветки поиска
