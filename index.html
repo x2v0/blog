@@ -227,6 +227,13 @@ pre, code {
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+        <style>
+            .toc-container ul { font-size: 0.85em; line-height: 1.4; }
+            .toc-container h3 { font-size: 1.1em; margin-bottom: 10px; }
+            .toc-container a { color: var(--text-color, #333) !important; opacity: 0.8; }
+            .toc-container a:hover { opacity: 1; text-decoration: underline; }
+        </style>
 </head>
 <body>
     <div class="container">
@@ -344,9 +351,9 @@ pre, code {
                 div.className = 'post-node';
                 div.id = node.id;
 
-                const cleanBody = (node.body || '').replace(/^#+\s+/gm, '').replace(/\*\*/g, '');
+                const cleanBody = (node.excerpt || '').replace(/^#+\s+/gm, '').replace(/\*\*/g, '');
                 const preview = cleanBody.substring(0, 200) + '...';
-                let fullHtml = node.body || '';
+                let fullHtml = node.excerpt || '';
                 fullHtml = fullHtml.replace(/^#\s+.*$/m, '');
                 
                 if (typeof marked !== 'undefined') {
@@ -359,7 +366,7 @@ pre, code {
                         <span class="post-author">${node.from}</span>
                         <span>${node.date}</span>
                     </div>
-                    <div class="post-subject">${highlight(node.subject, currentQuery)}</div>
+                    <div class="post-subject">${highlight(node.title, currentQuery)}</div>
                     <div class="post-preview" id="preview-${idx}">${highlight(preview, currentQuery)}</div>
                     <div class="post-full" id="full-${idx}">${fullHtml}</div>
                     <div class="actions">
@@ -385,8 +392,8 @@ pre, code {
         document.getElementById('search-input').addEventListener('input', (e) => {
             currentQuery = e.target.value.toLowerCase();
             const filtered = allPosts.filter(p => 
-                (p.subject || '').toLowerCase().includes(currentQuery) || 
-                (p.body || '').toLowerCase().includes(currentQuery)
+                (p.title || '').toLowerCase().includes(currentQuery) || 
+                (p.excerpt || '').toLowerCase().includes(currentQuery)
             );
             render(filtered);
         });
