@@ -2,6 +2,9 @@ import json
 import os
 import re
 import datetime
+import urllib.request
+import urllib.parse
+import subprocess
 
 def slugify(text):
     ru = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
@@ -10,6 +13,28 @@ def slugify(text):
     res = ''.join(mapping.get(c, c) for c in text.lower())
     res = re.sub(r'[^a-z0-9]+', '-', res).strip('-')
     return res[:50]
+
+def send_telegram_notification(title, post_id):
+    try:
+        token_path = os.path.expanduser('~/.tg_token')
+        chat_path = os.path.expanduser('~/.tg_chat_id')
+        if not os.path.exists(token_path) or not os.path.exists(chat_path):
+            return
+        with open(token_path, 'r') as f:
+            token = f.read().strip()
+        with open(chat_path, 'r') as f:
+            chat_id = f.read().strip()
+        
+        url_site = f'https://x2v0.github.io/blog/#{post_id}'
+        text = f'🚀 Новый пост в блоге!\n\n{title}\n\nЧитать: {url_site}'
+        
+        url = f'https://api.telegram.org/bot{token}/sendMessage'
+        data = urllib.parse.urlencode({'chat_id': chat_id, 'text': text}).encode('utf-8')
+        req = urllib.request.Request(url, data=data)
+        urllib.request.urlopen(req)
+        print('✅ Уведомление в Telegram отправлено!')
+    except Exception as e:
+        print(f'⚠️ Ошибка Telegram: {e}')
 
 if not os.path.exists('post.md'):
     print('❌ post.md не найден!')
@@ -40,7 +65,7 @@ if os.path.exists('index.json'):
 else:
     index = []
 
-# Ищем пост по slug, либо по совпадению первых 15 символов (защита от разной транслитерации)
+# Ищем пост по slug или точному заголовку
 existing = next((p for p in index if p['slug'] == slug or p['title'].lower() == title.lower()), None)
 os.makedirs('posts', exist_ok=True)
 
@@ -60,7 +85,7 @@ else:
     discussion = None
     print(f'🆕 Создаем новый пост: {post_id}')
     index.insert(0, {
-        'id': post_id, 'slug': slug, 'title': title,
+        'id': post_id, 'slug': slug, 'title': title, 'author': 'x2v0',
         'date': date_now, 'excerpt': body[:150].replace('\n', ' ') + '...',
         'discussion_number': None
     })
@@ -71,17 +96,22 @@ with open(f'posts/{slug}.json', 'w', encoding='utf-8') as f:
 with open('index.json', 'w', encoding='utf-8') as f:
     json.dump(index, f, ensure_ascii=False, indent=2)
 
-print(f'✅ Успешно! Пост сохранен как posts/{slug}.json')
-if os.path.exists('post.md'):
-import subprocess
-    print('📦 Отправляем на GitHub...')
-    try:
-        subprocess.run(['git', 'add', '.'], check=True)
-        subprocess.run(['git', 'commit', '-m', f'feat(blog): публикация {title}'], check=True)
-        subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-        print('✅ Успешно запушено в main!')
-    except subprocess.CalledProcessError as e:
-        print(f'⚠️ Ошибка Git: {e}')
+print(f'✅ Пост сохранен как posts/{slug}.json')
 
+# Отправляем в Telegram
+send_telegram_notification(title, post_id)
+
+# Git Push
+print('📦 Отправляем на GitHub...')
+try:
+    subprocess.run(['git', 'add', '.'], check=True)
+    subprocess.run(['git', 'commit', '-m', f'feat(blog): {title}'], check=True)
+    subprocess.run(['git', 'push', 'origin', 'main'], check=True)
+    print('✅ Успешно запушено в main!')
+except subprocess.CalledProcessError as e:
+    print(f'⚠️ Ошибка Git: {e}')
+
+# Удаляем черновик
+if os.path.exists('post.md'):
     os.remove('post.md')
     print('🗑️ Черновик post.md удален.')

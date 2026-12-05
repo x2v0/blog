@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-29",
+    "slug": "polnyy-avtopilot-telegram-i-git-v-publish-py",
+    "title": "Полный автопилот: Telegram и Git в publish.py",
+    "author": "x2v0",
+    "date": "2026-12-05 20:27",
+    "excerpt": "Мы перешли на новый уровень автоматизации! Теперь процесс публикации постов максимально автоматизирован.  ## Что изменилось?  Раньше после написания т...",
+    "discussion_number": null
+  },
+  {
     "id": "post-28",
     "slug": "novaya-arkhitektura-bloga",
     "title": "Новая архитектура Блога",
