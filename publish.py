@@ -115,28 +115,20 @@ def send_to_telegram(title, excerpt, body, post_id):
     try:
         token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
         channel_id = open(os.path.expanduser('~/.tg_channel_id'), 'r').read().strip()
+        
         img_match = re.search(r'!\[.*?\]\((.*?)\)', body)
         image_path = img_match.group(1) if img_match else None
         if image_path and not os.path.exists(image_path):
             image_path = None
             
-        # Убираем markdown картинки из текста
-        clean_body = re.sub(r'!\[.*?\]\(.*?\)', '', body).strip() if image_path else body
-        
-        # Конвертируем весь текст в HTML (с кодом)
-        html_body = md_to_tg_html(clean_body).strip()
-        footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>👉 Читать полностью на сайте</a>"
-        final_text = f'<a href="https://x2v0.github.io/blog/#{post_id}"><b>{title}</b></a>\n\n{html_body}{footer}'
-        
-        # Если текст слишком длинный для Telegram (больше 4000), отправляем превью
-        if len(final_text) > 4000:
-            print('⚠️ Текст слишком длинный, отправляем превью.')
-            html_excerpt = md_to_tg_html(excerpt).strip()
-        final_text = f'<a href="https://x2v0.github.io/blog/#{post_id}"><b>{title}</b></a>\n\n{html_body}{footer}'
+        html_excerpt = md_to_tg_html(excerpt).strip()
+        title_link = f'<a href="https://x2v0.github.io/blog/#{post_id}"><b>{title}</b></a>'
+        footer = f"\n\n<a href='https://x2v0.github.io/blog/#{post_id}'>👉 Читать полностью на сайте</a>"
+        final_text = f'{title_link}\n\n{html_excerpt}{footer}'
         
         if image_path and len(final_text) < 1024:
             send_telegram_photo(token, channel_id, image_path, final_text)
-            print('✅ Пост с картинкой отправлен в Telegram!')
+            print('✅ Анонс с картинкой отправлен в Telegram!')
         else:
             if image_path:
                 send_telegram_photo(token, channel_id, image_path, f'<b>{title}</b>')
@@ -147,7 +139,7 @@ def send_to_telegram(title, excerpt, body, post_id):
                 'parse_mode': 'HTML', 'disable_web_page_preview': 'true'
             }).encode('utf-8')
             urllib.request.urlopen(urllib.request.Request(url, data=data))
-            print('✅ Текстовый пост отправлен в Telegram!')
+            print('✅ Текстовый анонс отправлен в Telegram!')
     except Exception as e:
         print(f'⚠️ Ошибка Telegram: {e}')
 
@@ -221,7 +213,7 @@ with open('index.json', 'w', encoding='utf-8') as f:
 
 generate_rss()
 generate_sitemap()
-send_to_telegram(title, excerpt if not existing else existing["excerpt"], body, post_id)
+send_to_telegram(title, excerpt, body, post_id)
 
 print('📦 Отправляем на GitHub...')
 try:
