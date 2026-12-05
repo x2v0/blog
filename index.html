@@ -323,80 +323,54 @@ pre, code {
 
         // Функция копирования ссылки на пост
 
-        function copyPostText(e, postId) {
+        async function copyPostText(e, postId) {
             if (e) e.preventDefault();
-            
             const node = allPosts.find(p => p.id === postId);
             if (!node) return;
             
-            const fullContainer = document.getElementById('full-' + postId);
+            const btn = e ? e.currentTarget : null;
+            const originalText = btn ? btn.innerText : '';
+            
+            const showSuccess = () => {
+                if (btn) {
+                    btn.innerText = '✅ Скопировано';
+                    setTimeout(() => { btn.innerText = originalText; }, 2000);
+                }
+            };
+            
             let text = '';
+            const fullContainer = document.getElementById('full-' + postId);
             
             if (fullContainer && fullContainer.innerText.trim().length > 50) {
                 text = fullContainer.innerText;
             } else {
-                text = node.excerpt || node.title;
+                try {
+                    if (btn) btn.innerText = 'Загрузка...';
+                    const res = await fetch(`posts/${node.slug}.json`);
+                    const data = await res.json();
+                    text = data.body;
+                    if (btn) btn.innerText = originalText;
+                } catch (err) {
+                    text = node.title + '\n\n' + node.excerpt + '\n\nЧитать: ' + window.location.origin + window.location.pathname + '#' + postId;
+                    if (btn) btn.innerText = originalText;
+                }
             }
             
-            navigator.clipboard.writeText(text).then(() => {
-                if (e && e.target) {
-                    const originalText = e.target.innerText;
-                    e.target.innerText = '✅ Скопировано';
-                    setTimeout(() => { e.target.innerText = originalText; }, 2000);
-                }
-            });
-        }
-
-        function copyLink(e, postId) {
-            if (e) e.preventDefault();
-            const url = window.location.origin + window.location.pathname + '#' + postId;
-            navigator.clipboard.writeText(url).then(() => {
-                if (e && e.target) {
-                    const originalText = e.target.innerText;
-                    e.target.innerText = '✅ Скопировано';
-                    setTimeout(() => { e.target.innerText = originalText; }, 2000);
-                }
-            });
-        }
-
-        // Рендер постов
-        function render(nodes) {
-            const feed = document.getElementById('feed');
-            feed.innerHTML = '';
-
-            if (nodes.length === 0) {
-                feed.innerHTML = '<p>Ничего не найдено.</p>';
-                return;
+            const fallbackCopy = (txt) => {
+                const ta = document.createElement('textarea');
+                ta.value = txt;
+                ta.style.position = 'fixed';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); showSuccess(); } catch (err) {}
+                document.body.removeChild(ta);
+            };
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(showSuccess).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
             }
-
-            nodes.forEach((node, idx) => {
-                const div = document.createElement('div');
-                div.className = 'post-node';
-                div.id = node.id;
-
-                const preview = node.excerpt || '';
-                const title = node.title || 'Без названия';
-                const date = node.date || '';
-                const author = node.author || node.from || 'x2v0';
-
-                div.innerHTML = `
-                    <div class="post-header">
-                        <span>${author}</span>
-                        <span>${date}</span>
-                    </div>
-                    <div class="post-subject">${highlight(title, currentQuery)}</div>
-                    <div class="post-preview" id="preview-${idx}">${highlight(preview, currentQuery)}</div>
-                    <div class="post-full" id="full-${idx}"></div>
-                    <div class="actions">
-                        <button class="btn" id="toggle-btn-${idx}" onclick="loadFullPost('${node.slug}', 'full-${idx}', ${idx})">Читать полностью</button>
-                        <button class="btn" onclick="copyLink(event, '${node.id}')">🔗 Поделиться</button>
-                        <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
-                        <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
-                    </div>
-                `;
-
-                feed.appendChild(div);
-            });
         }
 
     async function loadCounters() {

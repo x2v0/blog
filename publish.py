@@ -112,43 +112,22 @@ def send_telegram_photo(token, chat_id, image_path, caption):
     req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
     urllib.request.urlopen(req)
 
-def send_to_telegram(title, body, slug):
+def send_to_telegram(title, excerpt, slug):
     try:
         token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
         channel_id = open(os.path.expanduser('~/.tg_channel_id'), 'r').read().strip()
         
-        # 1. Ищем картинку
-        img_match = re.search(r'!\[.*?\]\((.*?)\)', body)
-        image_path = img_match.group(1) if img_match else None
-        if image_path and not os.path.exists(image_path):
-            image_path = None
-            
-        if image_path:
-            body = re.sub(r'!\[.*?\]\(.*?\)', '', body)
-            
-        # 2. Делаем анонс (берем первые 500 символов или до первого кода)
-        clean_body = re.sub(r'```.*?```', '[Код на сайте]', body, flags=re.DOTALL)
-        excerpt = clean_body.strip()[:500]
-        if len(clean_body.strip()) > 500:
-            excerpt = excerpt[:excerpt.rfind(' ')] + '...'
-            
         html_excerpt = md_to_tg_html(excerpt).strip()
         footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>👉 Читать полностью на сайте</a>"
-        
         final_text = f'<b>{title}</b>\n\n{html_excerpt}{footer}'
         
-        # 3. Отправляем (с картинкой или без)
-        if image_path:
-            send_telegram_photo(token, channel_id, image_path, final_text)
-            print('✅ Анонс с картинкой отправлен в Telegram!')
-        else:
-            url = f'https://api.telegram.org/bot{token}/sendMessage'
-            data = urllib.parse.urlencode({
-                'chat_id': channel_id, 'text': final_text,
-                'parse_mode': 'HTML', 'disable_web_page_preview': 'true'
-            }).encode('utf-8')
-            urllib.request.urlopen(urllib.request.Request(url, data=data))
-            print('✅ Текстовый анонс отправлен в Telegram!')
+        url = f'https://api.telegram.org/bot{token}/sendMessage'
+        data = urllib.parse.urlencode({
+            'chat_id': channel_id, 'text': final_text,
+            'parse_mode': 'HTML', 'disable_web_page_preview': 'true'
+        }).encode('utf-8')
+        urllib.request.urlopen(urllib.request.Request(url, data=data))
+        print('✅ Анонс (1:1 с сайтом) отправлен в Telegram!')
             
     except Exception as e:
         print(f'⚠️ Ошибка Telegram: {e}')
@@ -209,7 +188,7 @@ with open('index.json', 'w', encoding='utf-8') as f:
 generate_rss()
     generate_sitemap()
 
-send_to_telegram(title, body, slug)
+send_to_telegram(title, index[0]['excerpt'] if not existing else existing['excerpt'], slug)
 
 print('📦 Отправляем на GitHub...')
 try:
