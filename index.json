@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-32",
+    "slug": "test-kartinok-i-koda",
+    "title": "Тест картинок и кода",
+    "author": "x2v0",
+    "date": "2026-12-05 21:00",
+    "excerpt": "А вот и картинка для Telegram:  ![Тестовая картинка](images/test.jpg)  А теперь блок кода с подсветкой:  ```python def hello():     print('Привет, мир...",
+    "discussion_number": null
+  },
+  {
     "id": "post-31",
     "slug": "ura-kanal-rabotaet",
     "title": "Ура, канал работает!",

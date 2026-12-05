@@ -1,0 +1,4 @@
+{
+  "id": "post-32",
+  "body": "А вот и картинка для Telegram:\n\n![Тестовая картинка](images/test.jpg)\n\nА теперь блок кода с подсветкой:\n\n```python\ndef hello():\n    print('Привет, мир!')\n```\n\nА это инлайн-код: `print('test')`."
+}

@@ -5,6 +5,9 @@ import datetime
 import urllib.request
 import urllib.parse
 import subprocess
+import time
+import mimetypes
+import uuid
 
 def slugify(text):
     ru = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
@@ -14,32 +17,70 @@ def slugify(text):
     res = re.sub(r'[^a-z0-9]+', '-', res).strip('-')
     return res[:50]
 
+def md_to_tg_html(text):
+    # Экранируем опасные символы HTML
+    text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    # Блоки кода (```lang\ncode\n```)
+    text = re.sub(r'```(\w*)\n(.*?)```', r'<pre><code class="language-\1">\2</code></pre>', text, flags=re.DOTALL)
+    # Заголовки, жирный, курсив, инлайн-код
+    text = re.sub(r'^# (.*?)$', r'<b>\1</b>', text, flags=re.MULTILINE)
+    text = re.sub(r'^## (.*?)$', r'<b>\1</b>', text, flags=re.MULTILINE)
+    text = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', text)
+    text = re.sub(r'\*(.*?)\*', r'<i>\1</i>', text)
+    text = re.sub(r'`(.*?)`', r'<code>\1</code>', text)
+    return text
+
+def send_telegram_photo(token, chat_id, image_path, caption):
+    url = f'https://api.telegram.org/bot{token}/sendPhoto'
+    boundary = uuid.uuid4().hex
+    with open(image_path, 'rb') as f:
+        img_data = f.read()
+    filename = os.path.basename(image_path)
+    mime = mimetypes.guess_type(image_path)[0] or 'image/jpeg'
+    
+    parts = []
+    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{chat_id}\r\n'.encode('utf-8'))
+    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n{caption}\r\n'.encode('utf-8'))
+    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="parse_mode"\r\n\r\nHTML\r\n'.encode('utf-8'))
+    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="{filename}"\r\nContent-Type: {mime}\r\n\r\n'.encode('utf-8'))
+    parts.append(img_data)
+    parts.append(f'\r\n--{boundary}--\r\n'.encode('utf-8'))
+    
+    req = urllib.request.Request(url, data=b''.join(parts))
+    req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
+    urllib.request.urlopen(req)
+
 def send_to_telegram(title, body, slug):
-    import os, urllib.request, urllib.parse, time
     try:
-        token_path = os.path.expanduser('~/.tg_token')
-        channel_path = os.path.expanduser('~/.tg_channel_id')
-        if not os.path.exists(token_path) or not os.path.exists(channel_path):
-            print('⚠️ Telegram токен или ID канала не найдены.')
-            return
-        token = open(token_path, 'r').read().strip()
-        channel_id = open(channel_path, 'r').read().strip()
+        token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
+        channel_id = open(os.path.expanduser('~/.tg_channel_id'), 'r').read().strip()
         
-        # Конвертация Markdown в HTML
-        import re
-        html_body = re.sub(r'^# (.*?)$', r'<b>\1</b>', body, flags=re.MULTILINE)
-        html_body = re.sub(r'^## (.*?)$', r'<b>\1</b>', html_body, flags=re.MULTILINE)
-        html_body = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', html_body)
-        html_body = re.sub(r'\*(.*?)\*', r'<i>\1</i>', html_body)
-        html_body = re.sub(r'`(.*?)`', r'<code>\1</code>', html_body)
-        html_body = html_body.replace('<', '&lt;').replace('>', '&gt;')
-        html_body = html_body.replace('&lt;b&gt;', '<b>').replace('&lt;/b&gt;', '</b>')
-        html_body = html_body.replace('&lt;i&gt;', '<i>').replace('&lt;/i&gt;', '</i>')
-        html_body = html_body.replace('&lt;code&gt;', '<code>').replace('&lt;/code&gt;', '</code>')
-        
+        # Ищем картинку в тексте
+        img_match = re.search(r'!\[.*?\]\((.*?)\)', body)
+        image_path = img_match.group(1) if img_match else None
+        if image_path and not os.path.exists(image_path):
+            print(f'⚠️ Картинка {image_path} не найдена, пропускаем.')
+            image_path = None
+            
+        if image_path:
+            body = re.sub(r'!\[.*?\]\(.*?\)', '', body) # Убираем Markdown картинки из текста
+            
+        html_body = md_to_tg_html(body).strip()
         footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>🔗 Читать на сайте</a>"
-        max_len = 4000 - len(footer) - len(title) - 20
         
+        # Лимит подписи к фото - 1024 символа
+        if image_path and len(html_body) + len(footer) + len(title) < 1000:
+            caption = f'<b>{title}</b>\n\n{html_body}{footer}'
+            send_telegram_photo(token, channel_id, image_path, caption)
+            print('✅ Пост с картинкой отправлен в Telegram!')
+            return
+            
+        # Если текста много, отправляем картинку отдельно, а потом текст
+        if image_path:
+            send_telegram_photo(token, channel_id, image_path, f'<b>{title}</b>')
+            time.sleep(2)
+            
+        max_len = 4000 - len(footer) - len(title) - 20
         parts = []
         if len(html_body) > max_len:
             paragraphs = html_body.split('\n\n')
@@ -58,22 +99,17 @@ def send_to_telegram(title, body, slug):
         url = f'https://api.telegram.org/bot{token}/sendMessage'
         for i, part in enumerate(parts):
             text = part
-            if i == 0:
-                text = f'<b>{title}</b>\n\n' + text
-            if i == len(parts) - 1:
-                text += footer
-                
+            if i == 0: text = f'<b>{title}</b>\n\n' + text
+            if i == len(parts) - 1: text += footer
             data = urllib.parse.urlencode({
                 'chat_id': channel_id, 'text': text,
                 'parse_mode': 'HTML', 'disable_web_page_preview': 'true'
             }).encode('utf-8')
-            req = urllib.request.Request(url, data=data)
-            urllib.request.urlopen(req)
-            if i < len(parts) - 1:
-                time.sleep(1)
-        print('✅ Пост опубликован в Telegram-канале!')
+            urllib.request.urlopen(urllib.request.Request(url, data=data))
+            if i < len(parts) - 1: time.sleep(1)
+        print('✅ Текстовый пост отправлен в Telegram!')
     except Exception as e:
-        print(f'⚠️ Ошибка публикации в Telegram: {e}')
+        print(f'⚠️ Ошибка Telegram: {e}')
 
 if not os.path.exists('post.md'):
     print('❌ post.md не найден!')
@@ -89,10 +125,6 @@ for i, line in enumerate(lines):
         title = line.strip('# \n')
         body_start = i + 1
         break
-    elif line.strip():
-        title = line.strip()
-        body_start = i + 1
-        break
 
 body = ''.join(lines[body_start:]).strip()
 slug = slugify(title)
@@ -104,14 +136,12 @@ if os.path.exists('index.json'):
 else:
     index = []
 
-# Ищем пост по slug или точному заголовку
 existing = next((p for p in index if p['slug'] == slug or p['title'].lower() == title.lower()), None)
 os.makedirs('posts', exist_ok=True)
 
 if existing:
-    print(f'🔄 Обновляем существующий пост: {existing["id"]}')
+    print(f'🔄 Обновляем: {existing["id"]}')
     post_id = existing['id']
-    discussion = existing.get('discussion_number')
     existing['title'] = title
     existing['date'] = date_now
     existing['excerpt'] = body[:150].replace('\n', ' ') + '...'
@@ -121,8 +151,7 @@ else:
         if p['id'].startswith('post-') and p['id'][5:].isdigit():
             max_id = max(max_id, int(p['id'][5:]))
     post_id = f'post-{max_id + 1}'
-    discussion = None
-    print(f'🆕 Создаем новый пост: {post_id}')
+    print(f'🆕 Создаем: {post_id}')
     index.insert(0, {
         'id': post_id, 'slug': slug, 'title': title, 'author': 'x2v0',
         'date': date_now, 'excerpt': body[:150].replace('\n', ' ') + '...',
@@ -130,27 +159,21 @@ else:
     })
 
 with open(f'posts/{slug}.json', 'w', encoding='utf-8') as f:
-    json.dump({'id': post_id, 'body': body, 'discussion_number': discussion}, f, ensure_ascii=False, indent=2)
-
+    json.dump({'id': post_id, 'body': body}, f, ensure_ascii=False, indent=2)
 with open('index.json', 'w', encoding='utf-8') as f:
     json.dump(index, f, ensure_ascii=False, indent=2)
 
-print(f'✅ Пост сохранен как posts/{slug}.json')
-
-# Отправляем в Telegram
 send_to_telegram(title, body, slug)
 
-# Git Push
 print('📦 Отправляем на GitHub...')
 try:
     subprocess.run(['git', 'add', '.'], check=True)
     subprocess.run(['git', 'commit', '-m', f'feat(blog): {title}'], check=True)
     subprocess.run(['git', 'push', 'origin', 'main'], check=True)
-    print('✅ Успешно запушено в main!')
-except subprocess.CalledProcessError as e:
-    print(f'⚠️ Ошибка Git: {e}')
+    print('✅ Запушено в main!')
+except subprocess.CalledProcessError:
+    print('⚠️ Ошибка Git (возможно, нечего коммитить).')
 
-# Удаляем черновик
 if os.path.exists('post.md'):
     os.remove('post.md')
-    print('🗑️ Черновик post.md удален.')
+    print('🗑️ Черновик удален.')
