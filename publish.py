@@ -8,6 +8,7 @@ import subprocess
 import time
 import mimetypes
 import uuid
+import xml.etree.ElementTree as ET
 
 def slugify(text):
     ru = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
@@ -17,12 +18,41 @@ def slugify(text):
     res = re.sub(r'[^a-z0-9]+', '-', res).strip('-')
     return res[:50]
 
+def generate_rss():
+    if not os.path.exists('index.json'):
+        return
+    with open('index.json', 'r', encoding='utf-8') as f:
+        posts = json.load(f)
+    
+    rss = ET.Element('rss', version='2.0')
+    channel = ET.SubElement(rss, 'channel')
+    ET.SubElement(channel, 'title').text = 'Блог x2v0'
+    ET.SubElement(channel, 'link').text = 'https://x2v0.github.io/blog/'
+    ET.SubElement(channel, 'description').text = 'Дневник разработки. 100% vibe-coding на телефоне.'
+    ET.SubElement(channel, 'language').text = 'ru'
+    
+    for post in posts[:20]:
+        item = ET.SubElement(channel, 'item')
+        ET.SubElement(item, 'title').text = post['title']
+        link = f"https://x2v0.github.io/blog/#{post['id']}"
+        ET.SubElement(item, 'link').text = link
+        ET.SubElement(item, 'guid').text = link
+        
+        try:
+            dt = datetime.datetime.strptime(post['date'], '%Y-%m-%d %H:%M')
+            ET.SubElement(item, 'pubDate').text = dt.strftime('%a, %d %b %Y %H:%M:%S +0300')
+        except:
+            pass
+            
+        ET.SubElement(item, 'description').text = post['excerpt']
+        
+    tree = ET.ElementTree(rss)
+    tree.write('rss.xml', encoding='utf-8', xml_declaration=True)
+    print('✅ rss.xml обновлен.')
+
 def md_to_tg_html(text):
-    # Экранируем опасные символы HTML
     text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-    # Блоки кода (```lang\ncode\n```)
     text = re.sub(r'```(\w*)\n(.*?)```', r'<pre><code class="language-\1">\2</code></pre>', text, flags=re.DOTALL)
-    # Заголовки, жирный, курсив, инлайн-код
     text = re.sub(r'^# (.*?)$', r'<b>\1</b>', text, flags=re.MULTILINE)
     text = re.sub(r'^## (.*?)$', r'<b>\1</b>', text, flags=re.MULTILINE)
     text = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', text)
@@ -37,7 +67,6 @@ def send_telegram_photo(token, chat_id, image_path, caption):
         img_data = f.read()
     filename = os.path.basename(image_path)
     mime = mimetypes.guess_type(image_path)[0] or 'image/jpeg'
-    
     parts = []
     parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{chat_id}\r\n'.encode('utf-8'))
     parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n{caption}\r\n'.encode('utf-8'))
@@ -45,7 +74,6 @@ def send_telegram_photo(token, chat_id, image_path, caption):
     parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="{filename}"\r\nContent-Type: {mime}\r\n\r\n'.encode('utf-8'))
     parts.append(img_data)
     parts.append(f'\r\n--{boundary}--\r\n'.encode('utf-8'))
-    
     req = urllib.request.Request(url, data=b''.join(parts))
     req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
     urllib.request.urlopen(req)
@@ -54,32 +82,22 @@ def send_to_telegram(title, body, slug):
     try:
         token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
         channel_id = open(os.path.expanduser('~/.tg_channel_id'), 'r').read().strip()
-        
-        # Ищем картинку в тексте
         img_match = re.search(r'!\[.*?\]\((.*?)\)', body)
         image_path = img_match.group(1) if img_match else None
         if image_path and not os.path.exists(image_path):
-            print(f'⚠️ Картинка {image_path} не найдена, пропускаем.')
             image_path = None
-            
         if image_path:
-            body = re.sub(r'!\[.*?\]\(.*?\)', '', body) # Убираем Markdown картинки из текста
-            
+            body = re.sub(r'!\[.*?\]\(.*?\)', '', body)
         html_body = md_to_tg_html(body).strip()
         footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>🔗 Читать на сайте</a>"
-        
-        # Лимит подписи к фото - 1024 символа
         if image_path and len(html_body) + len(footer) + len(title) < 1000:
             caption = f'<b>{title}</b>\n\n{html_body}{footer}'
             send_telegram_photo(token, channel_id, image_path, caption)
             print('✅ Пост с картинкой отправлен в Telegram!')
             return
-            
-        # Если текста много, отправляем картинку отдельно, а потом текст
         if image_path:
             send_telegram_photo(token, channel_id, image_path, f'<b>{title}</b>')
             time.sleep(2)
-            
         max_len = 4000 - len(footer) - len(title) - 20
         parts = []
         if len(html_body) > max_len:
@@ -91,11 +109,9 @@ def send_to_telegram(title, body, slug):
                 else:
                     parts.append(current_part.strip())
                     current_part = p + '\n\n'
-            if current_part:
-                parts.append(current_part.strip())
+            if current_part: parts.append(current_part.strip())
         else:
             parts = [html_body]
-            
         url = f'https://api.telegram.org/bot{token}/sendMessage'
         for i, part in enumerate(parts):
             text = part
@@ -163,6 +179,9 @@ with open(f'posts/{slug}.json', 'w', encoding='utf-8') as f:
 with open('index.json', 'w', encoding='utf-8') as f:
     json.dump(index, f, ensure_ascii=False, indent=2)
 
+# Генерируем RSS перед отправкой
+generate_rss()
+
 send_to_telegram(title, body, slug)
 
 print('📦 Отправляем на GitHub...')
@@ -172,7 +191,7 @@ try:
     subprocess.run(['git', 'push', 'origin', 'main'], check=True)
     print('✅ Запушено в main!')
 except subprocess.CalledProcessError:
-    print('⚠️ Ошибка Git (возможно, нечего коммитить).')
+    print('⚠️ Ошибка Git.')
 
 if os.path.exists('post.md'):
     os.remove('post.md')
