@@ -358,7 +358,7 @@ pre, code {
                     <div class="post-preview" id="preview-${idx}">${highlight(preview, currentQuery)}</div>
                     <div class="post-full" id="full-${idx}">${fullHtml}</div>
                     <div class="actions">
-                        <button class="btn" id="toggle-btn-${idx}" onclick="togglePost(${idx})">Читать полностью</button>
+                        <button class="btn" id="toggle-btn-${idx}" onclick="loadFullPost('${post.slug}', 'body-${post.id}')">Читать полностью</button>
                         <button class="btn" onclick="copyLink(event, '${node.id}')">🔗 Поделиться</button>
                         <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
                         <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
