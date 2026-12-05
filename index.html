@@ -465,10 +465,11 @@ pre, code {
         }
 
         // Загрузка данных
-        fetch('./tree.json?v=' + Date.now())
+        fetch('./index.json?v=' + Date.now())
             .then(r => r.json())
             .then(data => {
                 allPosts = data;
+                buildTOC(data);
                 render(data);
                 loadCounters();
 
