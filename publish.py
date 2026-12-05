@@ -118,7 +118,7 @@ def get_tg_teaser(title, body):
         if body_lines[0].strip('# ').strip() == title:
             body = '\n'.join(body_lines[1:]).strip()
             
-    limit = 500
+    limit = 300
     if len(body) <= limit:
         return re.sub(r'!\[.*?\]\(.*?\)', '', body).strip()
         
