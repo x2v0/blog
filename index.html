@@ -316,7 +316,7 @@ pre, code {
             if (full.style.display === 'block') {
                 full.style.display = 'none';
                 preview.style.display = 'block';
-                btn.innerText = 'Читать полностьююю';
+                btn.innerText = 'Читать полностьюю';
             } else {
                 full.style.display = 'block';
                 preview.style.display = 'none';
@@ -358,7 +358,7 @@ pre, code {
                     <div class="post-preview" id="preview-${idx}">${highlight(preview, currentQuery)}</div>
                     <div class="post-full" id="full-${idx}">${fullHtml}</div>
                     <div class="actions">
-                        <button class="btn" id="toggle-btn-${idx}" onclick="loadFullPost('${node.slug}', 'full-${idx}', ${idx})">Читать полностьююю</button>
+                        <button class="btn" id="toggle-btn-${idx}" onclick="loadFullPost('${node.slug}', 'full-${idx}', ${idx})">Читать полностьюю</button>
                         <button class="btn" onclick="copyLink(event, '${node.id}')">🔗 Поделиться</button>
                         <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
                         <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
