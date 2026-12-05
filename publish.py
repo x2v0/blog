@@ -112,22 +112,31 @@ def send_telegram_photo(token, chat_id, image_path, caption):
     req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
     urllib.request.urlopen(req)
 
-def send_to_telegram(title, excerpt, slug):
+def send_to_telegram(title, excerpt, body, slug):
     try:
         token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
         channel_id = open(os.path.expanduser('~/.tg_channel_id'), 'r').read().strip()
         
+        img_match = re.search(r'!\[.*?\]\((.*?)\)', body)
+        image_path = img_match.group(1) if img_match else None
+        if image_path and not os.path.exists(image_path):
+            image_path = None
+            
         html_excerpt = md_to_tg_html(excerpt).strip()
         footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>👉 Читать полностью на сайте</a>"
         final_text = f'<b>{title}</b>\n\n{html_excerpt}{footer}'
         
-        url = f'https://api.telegram.org/bot{token}/sendMessage'
-        data = urllib.parse.urlencode({
-            'chat_id': channel_id, 'text': final_text,
-            'parse_mode': 'HTML', 'disable_web_page_preview': 'true'
-        }).encode('utf-8')
-        urllib.request.urlopen(urllib.request.Request(url, data=data))
-        print('✅ Анонс (1:1 с сайтом) отправлен в Telegram!')
+        if image_path and len(final_text) < 1000:
+            send_telegram_photo(token, channel_id, image_path, final_text)
+            print('✅ Анонс с картинкой отправлен в Telegram!')
+        else:
+            url = f'https://api.telegram.org/bot{token}/sendMessage'
+            data = urllib.parse.urlencode({
+                'chat_id': channel_id, 'text': final_text,
+                'parse_mode': 'HTML', 'disable_web_page_preview': 'true'
+            }).encode('utf-8')
+            urllib.request.urlopen(urllib.request.Request(url, data=data))
+            print('✅ Текстовый анонс отправлен в Telegram!')
             
     except Exception as e:
         print(f'⚠️ Ошибка Telegram: {e}')
@@ -165,7 +174,7 @@ if existing:
     post_id = existing['id']
     existing['title'] = title
     existing['date'] = date_now
-    existing['excerpt'] = body[:150].replace('\n', ' ') + '...'
+    existing['excerpt'] = re.sub(r'[#*`>]', '', body[:150]).replace('\n', ' ').strip() + '...'
 else:
     max_id = 0
     for p in index:
@@ -175,7 +184,7 @@ else:
     print(f'🆕 Создаем: {post_id}')
     index.insert(0, {
         'id': post_id, 'slug': slug, 'title': title, 'author': 'x2v0',
-        'date': date_now, 'excerpt': body[:150].replace('\n', ' ') + '...',
+        'excerpt': re.sub(r'[#*`>]', '', body[:150]).replace('\n', ' ').strip() + '...',
         'discussion_number': None
     })
 
@@ -188,7 +197,7 @@ with open('index.json', 'w', encoding='utf-8') as f:
 generate_rss()
     generate_sitemap()
 
-send_to_telegram(title, index[0]['excerpt'] if not existing else existing['excerpt'], slug)
+send_to_telegram(title, index[0]['excerpt'] if not existing else existing['excerpt'], body, slug)
 
 print('📦 Отправляем на GitHub...')
 try:
