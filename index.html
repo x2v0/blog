@@ -531,6 +531,7 @@ pre, code {
                 
         if (typeof marked !== 'undefined') {
             container.innerHTML = marked.parse(data.body);
+            if (typeof hljs !== 'undefined') { hljs.highlightAll(); }
         } else {
             container.innerHTML = '<pre>' + data.body + '</pre>';
             console.error('Библиотека marked не загружена!');

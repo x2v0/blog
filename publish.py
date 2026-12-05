@@ -73,5 +73,15 @@ with open('index.json', 'w', encoding='utf-8') as f:
 
 print(f'✅ Успешно! Пост сохранен как posts/{slug}.json')
 if os.path.exists('post.md'):
+import subprocess
+    print('📦 Отправляем на GitHub...')
+    try:
+        subprocess.run(['git', 'add', '.'], check=True)
+        subprocess.run(['git', 'commit', '-m', f'feat(blog): публикация {title}'], check=True)
+        subprocess.run(['git', 'push', 'origin', 'main'], check=True)
+        print('✅ Успешно запушено в main!')
+    except subprocess.CalledProcessError as e:
+        print(f'⚠️ Ошибка Git: {e}')
+
     os.remove('post.md')
     print('🗑️ Черновик post.md удален.')
