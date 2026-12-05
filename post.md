@@ -1,5 +1,5 @@
 ---
-title: "Почему у меня x16, а у вас x0.8: разбор статьи про ИИ и закон Амдала"
+title: Почему я бью все рекорды программируя на телефоне
 date: 2026-12-05
 author: x2v0
 tags: [ai, vibe-coding, android, termux, testing, amdahl]
