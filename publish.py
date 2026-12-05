@@ -116,48 +116,40 @@ def send_to_telegram(title, body, slug):
     try:
         token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
         channel_id = open(os.path.expanduser('~/.tg_channel_id'), 'r').read().strip()
+        
+        # 1. Ищем картинку
         img_match = re.search(r'!\[.*?\]\((.*?)\)', body)
         image_path = img_match.group(1) if img_match else None
         if image_path and not os.path.exists(image_path):
             image_path = None
+            
         if image_path:
             body = re.sub(r'!\[.*?\]\(.*?\)', '', body)
-        html_body = md_to_tg_html(body).strip()
-        footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>🔗 Читать на сайте</a>"
-        if image_path and len(html_body) + len(footer) + len(title) < 1000:
-            caption = f'<b>{title}</b>\n\n{html_body}{footer}'
-            send_telegram_photo(token, channel_id, image_path, caption)
-            print('✅ Пост с картинкой отправлен в Telegram!')
-            return
+            
+        # 2. Делаем анонс (берем первые 500 символов или до первого кода)
+        clean_body = re.sub(r'```.*?```', '[Код на сайте]', body, flags=re.DOTALL)
+        excerpt = clean_body.strip()[:500]
+        if len(clean_body.strip()) > 500:
+            excerpt = excerpt[:excerpt.rfind(' ')] + '...'
+            
+        html_excerpt = md_to_tg_html(excerpt).strip()
+        footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>👉 Читать полностью на сайте</a>"
+        
+        final_text = f'<b>{title}</b>\n\n{html_excerpt}{footer}'
+        
+        # 3. Отправляем (с картинкой или без)
         if image_path:
-            send_telegram_photo(token, channel_id, image_path, f'<b>{title}</b>')
-            time.sleep(2)
-        max_len = 4000 - len(footer) - len(title) - 20
-        parts = []
-        if len(html_body) > max_len:
-            paragraphs = html_body.split('\n\n')
-            current_part = ''
-            for p in paragraphs:
-                if len(current_part) + len(p) < max_len:
-                    current_part += p + '\n\n'
-                else:
-                    parts.append(current_part.strip())
-                    current_part = p + '\n\n'
-            if current_part: parts.append(current_part.strip())
+            send_telegram_photo(token, channel_id, image_path, final_text)
+            print('✅ Анонс с картинкой отправлен в Telegram!')
         else:
-            parts = [html_body]
-        url = f'https://api.telegram.org/bot{token}/sendMessage'
-        for i, part in enumerate(parts):
-            text = part
-            if i == 0: text = f'<b>{title}</b>\n\n' + text
-            if i == len(parts) - 1: text += footer
+            url = f'https://api.telegram.org/bot{token}/sendMessage'
             data = urllib.parse.urlencode({
-                'chat_id': channel_id, 'text': text,
+                'chat_id': channel_id, 'text': final_text,
                 'parse_mode': 'HTML', 'disable_web_page_preview': 'true'
             }).encode('utf-8')
             urllib.request.urlopen(urllib.request.Request(url, data=data))
-            if i < len(parts) - 1: time.sleep(1)
-        print('✅ Текстовый пост отправлен в Telegram!')
+            print('✅ Текстовый анонс отправлен в Telegram!')
+            
     except Exception as e:
         print(f'⚠️ Ошибка Telegram: {e}')
 
