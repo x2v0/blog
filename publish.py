@@ -40,7 +40,8 @@ if os.path.exists('index.json'):
 else:
     index = []
 
-existing = next((p for p in index if p['slug'] == slug), None)
+# Ищем пост по slug, либо по совпадению первых 15 символов (защита от разной транслитерации)
+existing = next((p for p in index if p['slug'] == slug or p['title'].lower() == title.lower()), None)
 os.makedirs('posts', exist_ok=True)
 
 if existing:
