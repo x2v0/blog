@@ -93,6 +93,14 @@
             border-top: 1px solid var(--border);
             padding-top: 15px;
             margin-top: 15px;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        /* Фиксим гигантский шрифт в развернутых постах */
+        .post-full h1, .post-full h2, .post-full h3 {
+            font-size: 1.2em !important;
+            margin-top: 15px;
+            margin-bottom: 10px;
         }
         .post-full img {
             max-width: 100%;
@@ -557,7 +565,14 @@ pre, code {
                 
                 const res = await fetch(`posts/${slug}.json`);
                 const data = await res.json();
-                container.innerHTML = marked.parse(data.body);
+                
+        if (typeof marked !== 'undefined') {
+            container.innerHTML = marked.parse(data.body);
+        } else {
+            container.innerHTML = '<pre>' + data.body + '</pre>';
+            console.error('Библиотека marked не загружена!');
+        }
+
                 
                 delete container.dataset.loading;
                 if (btn) btn.innerText = 'Свернуть';
