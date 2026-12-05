@@ -295,28 +295,28 @@ pre, code {
         // Функция копирования ссылки на пост
 
         function copyPostText(e, postId) {
-        if (e) e.preventDefault();
-        
-        const node = allPosts.find(p => p.id === postId);
-        if (!node) return;
-        
-        const fullContainer = document.getElementById('full-' + postId);
-        let text = '';
-        
-        if (fullContainer && fullContainer.innerText.trim().length > 50) {
-            text = fullContainer.innerText;
-        } else {
-            text = node.excerpt || node.title;
-        }
-        
-        navigator.clipboard.writeText(text).then(() => {
-            if (e && e.target) {
-                const originalText = e.target.innerText;
-                e.target.innerText = '✅ Скопировано';
-                setTimeout(() => { e.target.innerText = originalText; }, 2000);
+            if (e) e.preventDefault();
+            
+            const node = allPosts.find(p => p.id === postId);
+            if (!node) return;
+            
+            const fullContainer = document.getElementById('full-' + postId);
+            let text = '';
+            
+            if (fullContainer && fullContainer.innerText.trim().length > 50) {
+                text = fullContainer.innerText;
+            } else {
+                text = node.excerpt || node.title;
             }
-        });
-    }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                if (e && e.target) {
+                    const originalText = e.target.innerText;
+                    e.target.innerText = '✅ Скопировано';
+                    setTimeout(() => { e.target.innerText = originalText; }, 2000);
+                }
+            });
+        }
 
     async function loadCounters() {
             const cacheKey = 'github_counters';
