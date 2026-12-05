@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-31",
+    "slug": "ura-kanal-rabotaet",
+    "title": "Ура, канал работает!",
+    "author": "x2v0",
+    "date": "2026-12-05 20:48",
+    "excerpt": "Этот пост должен появиться в вашем Telegram-канале `@x2v0_blog`.  Если вы это читаете, значит **полный текст** успешно улетает в канал. Теперь блог и ...",
+    "discussion_number": null
+  },
+  {
     "id": "post-30",
     "slug": "test-dublirovaniya-v-telegram",
     "title": "Тест дублирования в Telegram",
