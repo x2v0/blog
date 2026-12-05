@@ -36,62 +36,43 @@ def generate_rss():
         return
     with open('index.json', 'r', encoding='utf-8') as f:
         posts = json.load(f)
-    
     rss = ET.Element('rss', version='2.0')
     channel = ET.SubElement(rss, 'channel')
     ET.SubElement(channel, 'title').text = 'Блог x2v0'
     ET.SubElement(channel, 'link').text = 'https://x2v0.github.io/blog/'
     ET.SubElement(channel, 'description').text = 'Дневник разработки. 100% vibe-coding на телефоне.'
     ET.SubElement(channel, 'language').text = 'ru'
-    
     for post in posts[:20]:
         item = ET.SubElement(channel, 'item')
         ET.SubElement(item, 'title').text = post['title']
         link = f"https://x2v0.github.io/blog/#{post['id']}"
         ET.SubElement(item, 'link').text = link
         ET.SubElement(item, 'guid').text = link
-        
         try:
             dt = datetime.datetime.strptime(post['date'], '%Y-%m-%d %H:%M')
             ET.SubElement(item, 'pubDate').text = dt.strftime('%a, %d %b %Y %H:%M:%S +0300')
         except:
             pass
-            
         ET.SubElement(item, 'description').text = post['excerpt']
-        
     tree = ET.ElementTree(rss)
     tree.write('rss.xml', encoding='utf-8', xml_declaration=True)
     print('✅ rss.xml обновлен.')
 
 def md_to_tg_html(text):
-    import re
-    # 1. Вырезаем все блоки кода ```...``` и сохраняем их в список
     code_blocks = []
     def save_code_block(match):
-        code = match.group(2)
-        # Экранируем HTML внутри самого кода
-        code = code.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        code = match.group(2).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         code_blocks.append(code)
         return f'{{CODE_BLOCK_{len(code_blocks)-1}}}'
-    
-    # Ищем блоки кода с указанием языка или без
     text = re.sub(r'```(\w*)\n(.*?)```', save_code_block, text, flags=re.DOTALL)
-    
-    # 2. Экранируем оставшийся текст
     text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-    
-    # 3. Применяем форматирование Markdown
     text = re.sub(r'^# (.*?)$', r'<b>\1</b>', text, flags=re.MULTILINE)
     text = re.sub(r'^## (.*?)$', r'<b>\1</b>', text, flags=re.MULTILINE)
     text = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', text)
     text = re.sub(r'\*(.*?)\*', r'<i>\1</i>', text)
     text = re.sub(r'`(.*?)`', r'<code>\1</code>', text)
-    
-    # 4. Возвращаем блоки кода на место
     for i, code in enumerate(code_blocks):
-        block_html = f'<pre><code>{code}</code></pre>'
-        text = text.replace(f'{{CODE_BLOCK_{i}}}', block_html)
-        
+        text = text.replace(f'{{CODE_BLOCK_{i}}}', f'<pre><code>{code}</code></pre>')
     return text
 
 def send_telegram_photo(token, chat_id, image_path, caption):
@@ -101,13 +82,14 @@ def send_telegram_photo(token, chat_id, image_path, caption):
         img_data = f.read()
     filename = os.path.basename(image_path)
     mime = mimetypes.guess_type(image_path)[0] or 'image/jpeg'
-    parts = []
-    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{chat_id}\r\n'.encode('utf-8'))
-    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n{caption}\r\n'.encode('utf-8'))
-    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="parse_mode"\r\n\r\nHTML\r\n'.encode('utf-8'))
-    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="{filename}"\r\nContent-Type: {mime}\r\n\r\n'.encode('utf-8'))
-    parts.append(img_data)
-    parts.append(f'\r\n--{boundary}--\r\n'.encode('utf-8'))
+    parts = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{chat_id}\r\n'.encode('utf-8'),
+        f'--{boundary}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n{caption}\r\n'.encode('utf-8'),
+        f'--{boundary}\r\nContent-Disposition: form-data; name="parse_mode"\r\n\r\nHTML\r\n'.encode('utf-8'),
+        f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="{filename}"\r\nContent-Type: {mime}\r\n\r\n'.encode('utf-8'),
+        img_data,
+        f'\r\n--{boundary}--\r\n'.encode('utf-8')
+    ]
     req = urllib.request.Request(url, data=b''.join(parts))
     req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
     urllib.request.urlopen(req)
@@ -116,15 +98,13 @@ def send_to_telegram(title, excerpt, body, slug):
     try:
         token = open(os.path.expanduser('~/.tg_token'), 'r').read().strip()
         channel_id = open(os.path.expanduser('~/.tg_channel_id'), 'r').read().strip()
-        
         img_match = re.search(r'!\[.*?\]\((.*?)\)', body)
         image_path = img_match.group(1) if img_match else None
         if image_path and not os.path.exists(image_path):
             image_path = None
-            
-        html_excerpt = md_to_tg_html(excerpt).strip()
-        footer = f"\n\n<a href='https://x2v0.github.io/blog/#{slug}'>👉 Читать полностью на сайте</a>"
-        final_text = f'<b>{title}</b>\n\n{html_excerpt}{footer}'
+        
+        # В Telegram отправляем чистый текст без лишних символов
+        final_text = f'<b>{title}</b>\n\n{excerpt}\n\n<a href="https://x2v0.github.io/blog/#{slug}">👉 Читать полностью на сайте</a>'
         
         if image_path and len(final_text) < 1000:
             send_telegram_photo(token, channel_id, image_path, final_text)
@@ -137,7 +117,6 @@ def send_to_telegram(title, excerpt, body, slug):
             }).encode('utf-8')
             urllib.request.urlopen(urllib.request.Request(url, data=data))
             print('✅ Текстовый анонс отправлен в Telegram!')
-            
     except Exception as e:
         print(f'⚠️ Ошибка Telegram: {e}')
 
@@ -155,10 +134,25 @@ for i, line in enumerate(lines):
         title = line.strip('# \n')
         body_start = i + 1
         break
+    elif line.strip():
+        title = line.strip()
+        body_start = i + 1
+        break
 
 body = ''.join(lines[body_start:]).strip()
 slug = slugify(title)
 date_now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
+
+# Генерация идеального превью (без #, *, `, > и без дублей заголовка)
+clean_body = re.sub(r'[#*`>]', '', body)
+clean_body = re.sub(r'\s+', ' ', clean_body).strip()
+if clean_body.startswith(title):
+    clean_body = clean_body[len(title):].strip()
+excerpt = clean_body[:150]
+if len(clean_body) > 150:
+    excerpt = excerpt.rsplit(' ', 1)[0] + '...'
+else:
+    excerpt += '...'
 
 if os.path.exists('index.json'):
     with open('index.json', 'r', encoding='utf-8') as f:
@@ -174,7 +168,7 @@ if existing:
     post_id = existing['id']
     existing['title'] = title
     existing['date'] = date_now
-    existing['excerpt'] = re.sub(r'[#*`>]', '', body[:150]).replace('\n', ' ').strip() + '...'
+    existing['excerpt'] = excerpt
 else:
     max_id = 0
     for p in index:
@@ -184,7 +178,8 @@ else:
     print(f'🆕 Создаем: {post_id}')
     index.insert(0, {
         'id': post_id, 'slug': slug, 'title': title, 'author': 'x2v0',
-        'excerpt': re.sub(r'[#*`>]', '', body[:150]).replace('\n', ' ').strip() + '...',
+        'excerpt': excerpt,
+        'date': date_now,
         'discussion_number': None
     })
 
@@ -193,11 +188,9 @@ with open(f'posts/{slug}.json', 'w', encoding='utf-8') as f:
 with open('index.json', 'w', encoding='utf-8') as f:
     json.dump(index, f, ensure_ascii=False, indent=2)
 
-# Генерируем RSS перед отправкой
 generate_rss()
-    generate_sitemap()
-
-send_to_telegram(title, index[0]['excerpt'] if not existing else existing['excerpt'], body, slug)
+generate_sitemap()
+send_to_telegram(title, excerpt, body, slug)
 
 print('📦 Отправляем на GitHub...')
 try:
