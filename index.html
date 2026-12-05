@@ -515,6 +515,45 @@ pre, code {
     });
     </script>
     
-<script>document.addEventListener('DOMContentLoaded', (event) => { document.querySelectorAll('pre code').forEach((el) => { hljs.highlightElement(el); }); });</script>
+<script>document.addEventListener('DOMContentLoaded', (event) => { document.querySelectorAll('pre code').forEach((el) => { hljs.highlightElement(el); }); });
+        async function loadFullPost(slug, containerId, idx) {
+            const container = document.getElementById(containerId);
+            const preview = document.getElementById(`preview-${idx}`);
+            const btn = document.getElementById(`toggle-btn-${idx}`);
+            
+            if (!container) return;
+            
+            if (container.innerHTML.trim() !== '' && !container.dataset.loading) {
+                if (container.style.display === 'block') {
+                    container.style.display = 'none';
+                    if (preview) preview.style.display = 'block';
+                    if (btn) btn.innerText = 'Читать полностью';
+                } else {
+                    container.style.display = 'block';
+                    if (preview) preview.style.display = 'none';
+                    if (btn) btn.innerText = 'Свернуть';
+                }
+                return;
+            }
+
+            try {
+                container.style.display = 'block';
+                if (preview) preview.style.display = 'none';
+                if (btn) btn.innerText = 'Загрузка...';
+                container.dataset.loading = 'true';
+                
+                const res = await fetch(`posts/${slug}.json`);
+                const data = await res.json();
+                container.innerHTML = marked.parse(data.body);
+                
+                delete container.dataset.loading;
+                if (btn) btn.innerText = 'Свернуть';
+            } catch (e) {
+                container.innerHTML = '<p style="color:red">Ошибка загрузки поста.</p>';
+                delete container.dataset.loading;
+                if (btn) btn.innerText = 'Ошибка';
+            }
+        }
+</script>
 </body>
 </html>
