@@ -310,6 +310,20 @@ try:
 except subprocess.CalledProcessError:
     print('⚠️ Ошибка Git.')
 
+    # --- Автоматическая синхронизация с Codeberg (Pages) ---
+    print('📦 Синхронизация с Codeberg...')
+    try:
+        subprocess.run(['git', 'checkout', 'pages'], check=True)
+        subprocess.run(['git', 'checkout', 'master', '--', 'index.html', 'index.json', 'search-index.json', 'rss.xml', 'sitemap.xml', 'posts/'], check=True)
+        subprocess.run(['git', 'add', '.'], check=True)
+        subprocess.run(['git', 'commit', '-m', f'chore: sync Codeberg ({title})'], check=True)
+        subprocess.run(['git', 'push', 'codeberg', 'pages'], check=True)
+        print('✅ Codeberg обновлен!')
+    except subprocess.CalledProcessError as e:
+        print(f'⚠️ Ошибка синхронизации Codeberg: {e}')
+    finally:
+        # Возвращаемся на master в любом случае
+        subprocess.run(['git', 'checkout', 'master'], check=True)
 if os.path.exists('post.md'):
     os.remove('post.md')
     print('🗑️ Черновик удален.')
