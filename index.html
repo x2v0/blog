@@ -281,15 +281,15 @@ pre, code {
         </header>
 
 <div style="display: flex; gap: 10px; margin-bottom: 20px; align-items: center;">
-            <input type="text" id="search-input" class="search-box" placeholder="🔍 Быстрый поиск..." style="margin-bottom: 0;">
-            <button id="deep-search-btn" class="btn" style="white-space: nowrap; height: 46px; padding: 0 15px;">Глубокий поиск</button>
+            <input type="text" id="search-input" class="search-box" placeholder="🔍 Быстрый поиск..." style="margin-bottom: 0; flex: 1; min-width: 0;">
+            <button id="deep-search-btn" class="btn" style="flex: 1; height: 46px; padding: 0; font-size: 1.2rem; display: flex; justify-content: center; align-items: center;" title="Глубокий поиск по всему тексту">🔬</button>
         </div>
         
         
         <div class="toc-container" id="toc-container" style="display:none; margin-bottom: 30px; padding: 15px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                 <h3 style="margin: 0;">Содержание</h3>
-                <button id="toggle-toc-btn" class="btn" style="padding: 4px 10px; font-size: 0.85rem;" onclick="toggleTOC()">Свернуть</button>
+                <button id="toggle-toc-btn" class="btn" style="padding: 4px 10px; font-size: 1rem;" onclick="toggleTOC()" title="Свернуть содержание">⬆️</button>
             </div>
             <ul id="toc-list" style="margin-bottom: 0; padding-left: 20px; max-height: 300px; overflow-y: auto;"></ul>
         </div>
@@ -394,10 +394,12 @@ pre, code {
             
             if (shouldExpand) {
                 ul.style.display = 'block';
-                btn.innerText = 'Свернуть';
+                btn.innerText = '⬆️';
+                btn.title = 'Свернуть содержание';
             } else {
                 ul.style.display = 'none';
-                btn.innerText = 'Развернуть';
+                btn.innerText = '⬇️';
+                btn.title = 'Развернуть содержание';
             }
         }
 
@@ -512,7 +514,7 @@ pre, code {
                 if (!query) return;
 
                 const originalText = deepSearchBtn.innerText;
-                deepSearchBtn.innerText = 'Ищу...';
+                deepSearchBtn.innerText = '⏳';
                 deepSearchBtn.disabled = true;
 
                 // Если индекс еще не загружен, грузим
