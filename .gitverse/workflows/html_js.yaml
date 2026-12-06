@@ -12,21 +12,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare static site
-        run: |
-          mkdir -p _site
-          cp -r index.html posts images marked.min.js index.json search-index.json rss.xml sitemap.xml comments.html _site/
-
+      # Прикрепляем артефакт сборки
+      # Предполагаем, что статика лежит в корне репозитория
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v1
         with:
-          path: './_site'
+          path: '.'
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
 
     steps:
+      # Go необходим для выполнения deploy-pages
       - name: Setup Go
         uses: actions/setup-go@v4
         with:
@@ -39,4 +37,4 @@ jobs:
           artifact_name: gitverse-pages
 
       - name: Print deploy URL
-        run: echo "⚌ page_url = ${{ steps.deployment.outputs.page_url }}"
+        run: echo "🌐 page_url = ${{ steps.deployment.outputs.page_url }}"
