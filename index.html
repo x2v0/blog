@@ -665,6 +665,36 @@ pre, code {
         if (typeof marked !== 'undefined') {
             container.innerHTML = marked.parse(data.body);
             if (typeof hljs !== 'undefined') { hljs.highlightAll(); }
+
+            // Подсветка поискового запроса в полном тексте
+            if (currentQuery && typeof currentQuery === 'string') {
+                const safeQuery = currentQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(${safeQuery})`, 'gi');
+                const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+                const nodes = [];
+                while(walker.nextNode()) nodes.push(walker.currentNode);
+                
+                nodes.forEach(node => {
+                    if (regex.test(node.nodeValue)) {
+                        const frag = document.createDocumentFragment();
+                        let lastIndex = 0;
+                        node.nodeValue.replace(regex, (match, p1, offset) => {
+                            if (offset > lastIndex) {
+                                frag.appendChild(document.createTextNode(node.nodeValue.substring(lastIndex, offset)));
+                            }
+                            const span = document.createElement('span');
+                            span.className = 'highlight';
+                            span.textContent = match;
+                            frag.appendChild(span);
+                            lastIndex = offset + match.length;
+                        });
+                        if (lastIndex < node.nodeValue.length) {
+                            frag.appendChild(document.createTextNode(node.nodeValue.substring(lastIndex)));
+                        }
+                        node.parentNode.replaceChild(frag, node);
+                    }
+                });
+            }
         } else {
             container.innerHTML = '<pre>' + data.body + '</pre>';
             console.error('Библиотека marked не загружена!');
