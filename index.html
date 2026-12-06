@@ -417,7 +417,6 @@ pre, code {
                 
                 // Кнопки для админа: Редактировать и Удалить
                 const editBtn = isAdmin ? `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Редактировать">✏️</a>` : '';
-                const deleteBtn = isAdmin ? `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Удалить (нажмите корзину на GitHub)">🗑️</a>` : '';
 
                 div.innerHTML = `
                     <div class="post-header">
@@ -433,7 +432,6 @@ pre, code {
                         <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
                         <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
                         ${editBtn}
-                        ${deleteBtn}
                     </div>
                 `;
 
