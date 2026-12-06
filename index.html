@@ -509,41 +509,24 @@ pre, code {
         // Логика глубокого поиска
         const deepSearchBtn = document.getElementById('deep-search-btn');
         if (deepSearchBtn) {
-            deepSearchBtn.addEventListener('click', async () => {
-                const query = document.getElementById('search-input').value.toLowerCase().trim();
-                if (!query) return;
-
-                const originalText = deepSearchBtn.innerText;
-                deepSearchBtn.innerText = '⏳';
-                deepSearchBtn.disabled = true;
-
-                // Если индекс еще не загружен, грузим
-                if (searchIndex.length === 0) {
-                    try {
-                        const res = await fetch('./search-index.json?v=' + Date.now());
-                        searchIndex = await res.json();
-                    } catch (err) {
-                        console.error('Ошибка загрузки индекса:', err);
-                    }
-                }
-
-                // Ищем везде
-                const filtered = allPosts.filter(p => {
-                    const matchTitle = (p.title || '').toLowerCase().includes(query);
-                    const matchExcerpt = (p.excerpt || '').toLowerCase().includes(query);
-                    if (matchTitle || matchExcerpt) return true;
-
-                    const fullTextObj = searchIndex.find(item => item.id === p.id);
-                    if (fullTextObj && fullTextObj.text.includes(query)) {
-                        return true;
-                    }
-                    return false;
-                });
-
                 // Скрываем содержание, чтобы не мешало
                 toggleTOC(false);
                 render(filtered);
-                
+
+                // Автоматически раскрываем найденные посты с задержкой (чтобы не вешать браузер)
+                if (filtered.length > 0) {
+                    filtered.forEach((node, idx) => {
+                        setTimeout(() => {
+                            const containerId = `full-${idx}`;
+                            const container = document.getElementById(containerId);
+                            // Если контейнер пуст, значит пост еще не раскрыт - раскрываем
+                            if (container && container.innerHTML.trim() === '') {
+                                loadFullPost(node.slug, containerId, idx);
+                            }
+                        }, 150 * idx); // 150 мс между раскрытиями
+                    });
+                }
+
                 deepSearchBtn.innerText = originalText;
                 deepSearchBtn.disabled = false;
             });
