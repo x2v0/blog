@@ -193,6 +193,40 @@ def send_to_telegram(title, excerpt, body, post_id):
     except Exception as e:
         print(f'⚠️ Ошибка Telegram: {e}')
 
+def send_to_vk(title, excerpt, post_id):
+    try:
+        token_path = os.path.expanduser('~/.vk_token')
+        group_path = os.path.expanduser('~/.vk_group_id')
+        if not os.path.exists(token_path) or not os.path.exists(group_path):
+            print('⚠️ VK токен или ID группы не найдены.')
+            return
+        
+        token = open(token_path, 'r').read().strip()
+        group_id = open(group_path, 'r').read().strip()
+        
+        # Формируем текст: Заголовок, превью и ссылка
+        url_site = f'https://x2v0.github.io/blog/#{post_id}'
+        text = f'{title}\n\n{excerpt}\n\n👉 Читать полностью: {url_site}'
+        
+        params = {
+            'access_token': token,
+            'v': '5.199',
+            'owner_id': group_id,
+            'from_group': '1',
+            'message': text
+        }
+        
+        url = 'https://api.vk.com/method/wall.post?' + urllib.parse.urlencode(params)
+        response = urllib.request.urlopen(url)
+        result = json.loads(response.read().decode('utf-8'))
+        
+        if 'response' in result:
+            print('✅ Пост опубликован в VK!')
+        else:
+            print(f'⚠️ Ошибка VK: {result.get("error")}')
+    except Exception as e:
+        print(f'⚠️ Системная ошибка VK: {e}')
+
 if not os.path.exists('post.md'):
     print('❌ post.md не найден!')
     exit(1)
@@ -264,6 +298,7 @@ with open('index.json', 'w', encoding='utf-8') as f:
 generate_rss()
 generate_sitemap()
 send_to_telegram(title, excerpt, body, post_id)
+    send_to_vk(title, excerpt, post_id)
 
 print('📦 Отправляем на GitHub...')
 try:
