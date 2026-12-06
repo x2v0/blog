@@ -394,6 +394,9 @@ pre, code {
                 return;
             }
 
+            // Проверяем, включен ли режим админа
+            const isAdmin = window.location.search.includes('admin=1');
+
             nodes.forEach((node, idx) => {
                 const div = document.createElement('div');
                 div.className = 'post-node';
@@ -403,6 +406,9 @@ pre, code {
                 const title = node.title || 'Без названия';
                 const date = node.date || '';
                 const author = node.author || node.from || 'x2v0';
+                
+                // Генерируем кнопку редактирования только для админа
+                const editBtn = isAdmin ? `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.5; padding: 6px;" title="Редактировать JSON">✏️</a>` : '';
 
                 div.innerHTML = `
                     <div class="post-header">
@@ -417,6 +423,7 @@ pre, code {
                         <button class="btn" onclick="copyLink(event, '${node.id}')">🔗 Поделиться</button>
                         <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
                         <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
+                        ${editBtn}
                     </div>
                 `;
 
