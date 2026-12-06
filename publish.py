@@ -324,6 +324,26 @@ except subprocess.CalledProcessError:
     finally:
         # Возвращаемся на master в любом случае
         subprocess.run(['git', 'checkout', 'master'], check=True)
+    # --- Создание ZIP для htmlkin.ru (в папку ~/dwn) ---
+    import zipfile
+    print('📦 Создаем ZIP-архив для htmlkin.ru в ~/dwn...')
+    try:
+        static_files = ['index.html', 'index.json', 'search-index.json', 'rss.xml', 'sitemap.xml', 'comments.html', 'marked.min.js']
+        static_dirs = ['posts', 'images']
+        zip_path = os.path.expanduser('~/dwn/blog_static.zip')
+        with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
+            for f in static_files:
+                if os.path.exists(f):
+                    zipf.write(f)
+            for d in static_dirs:
+                if os.path.exists(d):
+                    for root, dirs, files in os.walk(d):
+                        for file in files:
+                            file_path = os.path.join(root, file)
+                            zipf.write(file_path)
+        print(f'✅ ZIP создан: {zip_path}. Загрузи его на htmlkin.ru')
+    except Exception as e:
+        print(f'⚠️ Ошибка создания ZIP: {e}')
 if os.path.exists('post.md'):
     os.remove('post.md')
     print('🗑️ Черновик удален.')
