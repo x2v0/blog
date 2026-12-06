@@ -59,6 +59,18 @@ echo -n "-ВАШ_ID_ГРУППЫ" > ~/.vk_group_id
 *   Git
 *   Termux (для мобильной разработки)
 
+## 🌍 Зеркала блога (бесплатные площадки)
+
+Блог автоматически синхронизируется на несколько площадок:
+
+1. **GitHub Pages** (основная): [x2v0.github.io/blog](https://x2v0.github.io/blog/)
+2. **Codeberg Pages** (резервная): [x2v0.codeberg.page/blog](https://x2v0.codeberg.page/blog/)
+3. **Layero** (с авто-деплоем): [x2v0.layero.app](https://x2v0.layero.app/)
+4. **Cloudflare Pages** (через VPN): [blog1.valeriy-onuchin.workers.dev](https://blog1.valeriy-onuchin.workers.dev/)
+5. **GitVerse** (зеркало кода): [gitverse.ru/x2v0/blog](https://gitverse.ru/x2v0/blog)
+
+---
+
 ## 🔗 Ссылки
 
 *   Сайт: [x2v0.github.io/blog](https://x2v0.github.io/blog/)
