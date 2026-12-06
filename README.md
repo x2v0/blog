@@ -63,3 +63,4 @@ echo -n "-ВАШ_ID_ГРУППЫ" > ~/.vk_group_id
 
 *   Сайт: [x2v0.github.io/blog](https://x2v0.github.io/blog/)
   *   Исходники: [github.com/x2v0/blog](https://github.com/x2v0/blog)
+* Подробный пост по клонированию : https://x2v0.github.io/blog/#post-36
