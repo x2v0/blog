@@ -318,6 +318,7 @@ pre, code {
         let allPosts = [];
         let searchIndex = [];
         let currentQuery = '';
+        let isDeepSearch = false;
 
         function highlight(text, query) {
             if (!query) return text;
@@ -527,6 +528,7 @@ pre, code {
                     }
                 }
 
+                isDeepSearch = true;
                 // Ищем везде
                 const filtered = allPosts.filter(p => {
                     const matchTitle = (p.title || '').toLowerCase().includes(query);
@@ -703,6 +705,17 @@ pre, code {
                 
                 delete container.dataset.loading;
                 if (btn) btn.innerText = 'Свернуть';
+
+                // Автоскролл для первого поста при глубоком поиске
+                if (isDeepSearch && idx === 0) {
+                    const firstHl = container.querySelector('.highlight');
+                    if (firstHl) {
+                        setTimeout(() => {
+                            firstHl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 100);
+                    }
+                    isDeepSearch = false;
+                }
             } catch (e) {
                 container.innerHTML = '<p style="color:red">Ошибка загрузки поста.</p>';
                 delete container.dataset.loading;
