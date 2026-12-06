@@ -1,18 +1,20 @@
 # Блог x2v0
 
-## 🌍 Все площадки и соцсети
+## 🌍 Все площадки и соцсети:
 
-*   **GitHub Pages (основная):** [x2v0.github.io/blog](https://x2v0.github.io/blog/)
-*   **GitLab Pages:** [xtovo.gitlab.io/blog](https://xtovo.gitlab.io/blog/)
-*   **Codeberg Pages:** [x2v0.codeberg.page/blog](https://x2v0.codeberg.page/blog/)
-*   **Layero:** [x2v0.layero.app](https://x2v0.layero.app/)
-*   **htmlkin.ru:** [x2v0.htmlkin.ru](https://x2v0.htmlkin.ru/)
-*   **Cloudflare (через VPN):** [blog1.valeriy-onuchin.workers.dev](https://blog1.valeriy-onuchin.workers.dev/)
-*   **GitVerse (зеркало кода):** [gitverse.ru/x2v0/blog](https://gitverse.ru/x2v0/blog)
-*   **Telegram:** [t.me/x2v0_blog](https://t.me/x2v0_blog)
-*   **VK (ВКонтакте):** [vk.ru/club244007116](https://vk.ru/club244007116)
+1. **GitHub Pages (основная):** [x2v0.github.io/blog](https://x2v0.github.io/blog/)
+2. **GitLab Pages:** [xtovo.gitlab.io/blog](https://xtovo.gitlab.io/blog/)
+3. **Codeberg Pages:** [x2v0.codeberg.page/blog](https://x2v0.codeberg.page/blog/)
+4. **Layero:** [x2v0.layero.app](https://x2v0.layero.app/)
+5. **htmlkin.ru:** [x2v0.htmlkin.ru](https://x2v0.htmlkin.ru/)
+6. **Cloudflare (через VPN):** [blog1.valeriy-onuchin.workers.dev](https://blog1.valeriy-onuchin.workers.dev/)
+7. **GitVerse (зеркало кода):** [gitverse.ru/x2v0/blog](https://gitverse.ru/x2v0/blog)
+8. **Telegram:** [t.me/x2v0_blog](https://t.me/x2v0_blog)
+9. **VK (ВКонтакте):** [vk.ru/club244007116](https://vk.ru/club244007116)
 
 ---
+
+
 
 
 Полностью автоматизированный статический блог на GitHub Pages. Разработан для ведения блога 100% с мобильного телефона (Termux) без использования ПК.
