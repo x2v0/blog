@@ -31,6 +31,20 @@ def generate_sitemap():
         f.write(urlset)
     print('✅ sitemap.xml обновлен.')
 
+
+# Генерация поискового индекса (полный текст всех постов)
+search_data = []
+for p in index:
+    post_file = f"posts/{p['slug']}.json"
+    if os.path.exists(post_file):
+        with open(post_file, 'r', encoding='utf-8') as pf:
+            body_text = json.load(pf).get('body', '')
+            # Очищаем от Markdown-символов для поиска
+            clean_text = re.sub(r'[#*`>]', '', body_text).lower()
+            search_data.append({'id': p['id'], 'text': clean_text})
+with open('search-index.json', 'w', encoding='utf-8') as sf:
+    json.dump(search_data, sf, ensure_ascii=False)
+print('✅ search-index.json обновлен.')
 def generate_rss():
     if not os.path.exists('index.json'):
         return

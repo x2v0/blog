@@ -280,7 +280,10 @@ pre, code {
             <button id="theme-toggle" style="background:none; border:none; font-size:1.5rem; cursor:pointer; padding: 0 10px; color: var(--text);">🌙</button>
         </header>
 
-<input type="text" id="search-input" class="search-box" placeholder="🔍 Поиск...">
+<div style="display: flex; gap: 10px; margin-bottom: 20px; align-items: center;">
+            <input type="text" id="search-input" class="search-box" placeholder="🔍 Быстрый поиск..." style="margin-bottom: 0;">
+            <button id="deep-search-btn" class="btn" style="white-space: nowrap; height: 46px; padding: 0 15px;">Глубокий поиск</button>
+        </div>
         
         
         <div class="toc-container" id="toc-container" style="display:none; margin-bottom: 30px; padding: 15px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border);">
@@ -313,6 +316,7 @@ pre, code {
         }
 
         let allPosts = [];
+        let searchIndex = [];
         let currentQuery = '';
 
         function highlight(text, query) {
@@ -499,6 +503,51 @@ pre, code {
             });
         }
 
+        
+        // Логика глубокого поиска
+        const deepSearchBtn = document.getElementById('deep-search-btn');
+        if (deepSearchBtn) {
+            deepSearchBtn.addEventListener('click', async () => {
+                const query = document.getElementById('search-input').value.toLowerCase().trim();
+                if (!query) return;
+
+                const originalText = deepSearchBtn.innerText;
+                deepSearchBtn.innerText = 'Ищу...';
+                deepSearchBtn.disabled = true;
+
+                // Если индекс еще не загружен, грузим
+                if (searchIndex.length === 0) {
+                    try {
+                        const res = await fetch('./search-index.json?v=' + Date.now());
+                        searchIndex = await res.json();
+                    } catch (err) {
+                        console.error('Ошибка загрузки индекса:', err);
+                    }
+                }
+
+                // Ищем везде
+                const filtered = allPosts.filter(p => {
+                    const matchTitle = (p.title || '').toLowerCase().includes(query);
+                    const matchExcerpt = (p.excerpt || '').toLowerCase().includes(query);
+                    if (matchTitle || matchExcerpt) return true;
+
+                    const fullTextObj = searchIndex.find(item => item.id === p.id);
+                    if (fullTextObj && fullTextObj.text.includes(query)) {
+                        return true;
+                    }
+                    return false;
+                });
+
+                // Скрываем содержание, чтобы не мешало
+                toggleTOC(false);
+                render(filtered);
+                
+                deepSearchBtn.innerText = originalText;
+                deepSearchBtn.disabled = false;
+            });
+        }
+
+        // Инкрементальный поиск (остается без изменений)
         const searchInput = document.getElementById('search-input');
         if (searchInput) {
             searchInput.addEventListener('input', (e) => {
