@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-35",
+    "slug": "kak-sozdat-svoy-blog-na-github-pages-ot-klonirovan",
+    "title": "Как создать свой блог на GitHub Pages: от клонирования до полного нуля",
+    "author": "x2v0",
+    "excerpt": "Часто слышу вопрос: «Зачем писать свой блог, если есть Habr, VC или Telegram?». Ответ прост: контроль и скорость. Здесь нет алгоритмов, нет рекламы,...",
+    "date": "2026-12-06 10:50",
+    "discussion_number": null
+  },
+  {
     "id": "post-34",
     "slug": "kak-sozdat-blog-na-github-pages-poshagovaya-instru",
     "title": "Как создать блог на GitHub Pages: пошаговая инструкция",
