@@ -385,6 +385,15 @@ pre, code {
             });
         }
 
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            currentQuery = e.target.value.toLowerCase().trim();
+            const filtered = allPosts.filter(p =>
+                (p.title || '').toLowerCase().includes(currentQuery) ||
+                (p.excerpt || '').toLowerCase().includes(currentQuery)
+            );
+            render(filtered);
+        });
+
         function render(nodes) {
             const feed = document.getElementById('feed');
             feed.innerHTML = '';
@@ -394,7 +403,6 @@ pre, code {
                 return;
             }
 
-            // Проверяем, включен ли режим админа
             const isAdmin = window.location.search.includes('admin=1');
 
             nodes.forEach((node, idx) => {
@@ -407,8 +415,9 @@ pre, code {
                 const date = node.date || '';
                 const author = node.author || node.from || 'x2v0';
                 
-                // Генерируем кнопку редактирования только для админа
-                const editBtn = isAdmin ? `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.5; padding: 6px;" title="Редактировать JSON">✏️</a>` : '';
+                // Кнопки для админа: Редактировать и Удалить
+                const editBtn = isAdmin ? `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Редактировать">✏️</a>` : '';
+                const deleteBtn = isAdmin ? `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Удалить (нажмите корзину на GitHub)">🗑️</a>` : '';
 
                 div.innerHTML = `
                     <div class="post-header">
@@ -424,6 +433,7 @@ pre, code {
                         <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
                         <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
                         ${editBtn}
+                        ${deleteBtn}
                     </div>
                 `;
 
