@@ -293,11 +293,9 @@ pre, code {
     </div>
 
     <script>
-        
         // Логика переключения темы
         const themeToggle = document.getElementById('theme-toggle');
         const currentTheme = localStorage.getItem('theme') || 'dark';
-        
         document.documentElement.setAttribute('data-theme', currentTheme);
         if (themeToggle) {
             themeToggle.innerText = currentTheme === 'dark' ? '🌙' : '☀️';
@@ -311,39 +309,30 @@ pre, code {
         }
 
         let allPosts = [];
-
         let currentQuery = '';
 
-        // Функция подсветки поиска
         function highlight(text, query) {
             if (!query) return text;
-            const safeQuery = query.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+            // Безопасное экранирование для регулярного выражения
+            const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const regex = new RegExp(`(${safeQuery})`, 'gi');
             return text.replace(regex, '<span class="highlight">$1</span>');
-        })`, 'gi');
-            return text.replace(regex, '<span class="highlight">$1</span>');
         }
-
-        // Функция копирования ссылки на пост
 
         async function copyPostText(e, postId) {
             if (e) e.preventDefault();
             const node = allPosts.find(p => p.id === postId);
             if (!node) return;
-            
             const btn = e ? e.currentTarget : null;
             const originalText = btn ? btn.innerText : '';
-            
             const showSuccess = () => {
                 if (btn) {
                     btn.innerText = '✅ Скопировано';
                     setTimeout(() => { btn.innerText = originalText; }, 2000);
                 }
             };
-            
             let text = '';
             const fullContainer = document.getElementById('full-' + postId);
-            
             if (fullContainer && fullContainer.innerText.trim().length > 50) {
                 text = fullContainer.innerText;
             } else {
@@ -358,7 +347,6 @@ pre, code {
                     if (btn) btn.innerText = originalText;
                 }
             }
-            
             const fallbackCopy = (txt) => {
                 const ta = document.createElement('textarea');
                 ta.value = txt;
@@ -368,7 +356,6 @@ pre, code {
                 try { document.execCommand('copy'); showSuccess(); } catch (err) {}
                 document.body.removeChild(ta);
             };
-            
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(text).then(showSuccess).catch(() => fallbackCopy(text));
             } else {
@@ -388,52 +375,23 @@ pre, code {
             });
         }
 
-        
-
-        
-        
-        // Добавляем инкрементальный поиск при вводе
-        const searchInput = document.getElementById('search-input');
-        if (searchInput) {
-            searchInput.addEventListener('input', (e) => {
-                handleSearch(e.target.value);
-            });
-        }
-
-        // Глобальная функция поиска
-        function handleSearch(val) {
-            currentQuery = val.toLowerCase().trim();
-            const filtered = allPosts.filter(p =>
-                (p.title || '').toLowerCase().includes(currentQuery) ||
-                (p.excerpt || '').toLowerCase().includes(currentQuery)
-            );
-            render(filtered);
-        }
-
         function render(nodes) {
             const feed = document.getElementById('feed');
             feed.innerHTML = '';
-
             if (nodes.length === 0) {
                 feed.innerHTML = '<p>Ничего не найдено.</p>';
                 return;
             }
-
             const isAdmin = window.location.search.includes('admin=1');
-
             nodes.forEach((node, idx) => {
                 const div = document.createElement('div');
                 div.className = 'post-node';
                 div.id = node.id;
-
                 const preview = node.excerpt || '';
                 const title = node.title || 'Без названия';
                 const date = node.date || '';
                 const author = node.author || node.from || 'x2v0';
-                
-                // Кнопки для админа: Редактировать и Удалить
                 const editBtn = isAdmin ? `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Редактировать">✏️</a>` : '';
-
                 div.innerHTML = `
                     <div class="post-header">
                         <span>${author}</span>
@@ -450,22 +408,19 @@ pre, code {
                         ${editBtn}
                     </div>
                 `;
-
                 feed.appendChild(div);
             });
         }
 
-    async function loadCounters() {
+        async function loadCounters() {
             const cacheKey = 'github_counters';
             const cacheTimeKey = 'github_counters_time';
             const now = new Date().getTime();
-
             let counters = null;
             const cachedTime = localStorage.getItem(cacheTimeKey);
             if (cachedTime && (now - parseInt(cachedTime) < 3600000)) {
                 counters = JSON.parse(localStorage.getItem(cacheKey) || '{}');
             }
-
             if (!counters) {
                 const query = `
                     query {
@@ -506,20 +461,15 @@ pre, code {
                     return;
                 }
             }
-
             if (!counters) return;
-
             allPosts.forEach((post, idx) => {
                 const discNum = post.discussion_number;
                 if (!discNum || !counters[discNum]) return;
-
                 const c = counters[discNum];
-
                 const toggleBtn = document.getElementById(`toggle-btn-${idx}`);
                 if (toggleBtn && c.reactions > 0) {
                     toggleBtn.innerHTML += ` <span style="opacity: 0.7; font-size: 0.9em;">(🔥 ${c.reactions})</span>`;
                 }
-
                 const commBtn = document.getElementById(`comment-btn-${idx}`);
                 if (commBtn && c.comments > 0) {
                     commBtn.innerHTML += ` <span style="opacity: 0.7; font-size: 0.9em;">(${c.comments})</span>`;
@@ -527,16 +477,25 @@ pre, code {
             });
         }
 
-        // Загрузка данных
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                currentQuery = e.target.value.toLowerCase().trim();
+                const filtered = allPosts.filter(p =>
+                    (p.title || '').toLowerCase().includes(currentQuery) ||
+                    (p.excerpt || '').toLowerCase().includes(currentQuery)
+                );
+                render(filtered);
+            });
+        }
+
         fetch('./index.json?v=' + Date.now())
             .then(r => r.json())
             .then(data => {
                 allPosts = data;
-                buildTOC(data);
+                if (typeof buildTOC === 'function') buildTOC(data);
                 render(data);
                 loadCounters();
-
-                // Авто-скролл и раскрытие, если есть хэш
                 if (window.location.hash) {
                     const targetId = window.location.hash.substring(1);
                     setTimeout(() => {
@@ -555,7 +514,6 @@ pre, code {
                 document.getElementById('feed').innerHTML = `<p style="color:red">Ошибка загрузки: ${err.message}</p>`;
             });
 
-        // Плавающая кнопка админа
         if (window.location.search.includes('admin=1')) {
             const adminBar = document.createElement('div');
             adminBar.className = 'admin-float';
@@ -567,7 +525,7 @@ pre, code {
             `;
             document.body.appendChild(adminBar);
         }
-    </script>
+        </script>
 <button id="scroll-top" title="Наверх">↑</button>
 
     <script>
