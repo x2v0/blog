@@ -14,7 +14,7 @@
     "title": "Тест картинок и кода",
     "author": "x2v0",
     "date": "2026-12-05 21:00",
-    "excerpt": "А вот и картинка для Telegram: ![Тестовая картинка](images/test.jpg) А теперь блок кода с подсветкой: python def hello(): print('Привет, мир!') А это...",
+    "excerpt": "А вот и картинка для Telegram: А теперь блок кода с подсветкой: А это инлайн-код: print('test')....",
     "discussion_number": null
   },
   {
@@ -59,7 +59,7 @@
     "slug": "a-v-popugayakh-ya-dlinnee-ili-deep-math-to-measure",
     "title": "А, в попугаях — я длиннее, или Deep Math to measure Deep Sick Patient",
     "date": "2026-12-05 13:10",
-    "excerpt": "Недавно на Хабре вышла статья [«Почему агенту важнее хороший проверяющий, чем сильная модель: математика разработки с...",
+    "excerpt": "А, в попугаях — я длиннее, или Deep Math for Deep Sick Patient Недавно на Хабре вышла статья [«Почему агенту важнее хороший проверяющий, чем сильная...",
     "discussion_number": 44,
     "author": "x2v0",
     "from": "x2v0"

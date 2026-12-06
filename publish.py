@@ -238,10 +238,10 @@ slug = slugify(title)
 date_now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
 
 # Генерация идеального превью (без #, *, `, > и без дублей заголовка)
-clean_body = re.sub(r'[#*`>]', '', body)
+clean_body = re.sub(r'!\[.*?\]\(.*?\)', '', body) # Убираем картинки
+clean_body = re.sub(r'```.*?```', '', clean_body, flags=re.DOTALL) # Убираем блоки кода
+clean_body = re.sub(r'[#*`>]', '', clean_body) # Убираем остатки Markdown
 clean_body = re.sub(r'\s+', ' ', clean_body).strip()
-if clean_body.startswith(title):
-    clean_body = clean_body[len(title):].strip()
 excerpt = clean_body[:150]
 if len(clean_body) > 150:
     excerpt = excerpt.rsplit(' ', 1)[0] + '...'
