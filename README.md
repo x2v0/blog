@@ -1,5 +1,20 @@
 # Блог x2v0
 
+## 🌍 Все площадки и соцсети
+
+*   **GitHub Pages (основная):** [x2v0.github.io/blog](https://x2v0.github.io/blog/)
+*   **GitLab Pages:** [xtovo.gitlab.io/blog](https://xtovo.gitlab.io/blog/)
+*   **Codeberg Pages:** [x2v0.codeberg.page/blog](https://x2v0.codeberg.page/blog/)
+*   **Layero:** [x2v0.layero.app](https://x2v0.layero.app/)
+*   **htmlkin.ru:** [x2v0.htmlkin.ru](https://x2v0.htmlkin.ru/)
+*   **Cloudflare (через VPN):** [blog1.valeriy-onuchin.workers.dev](https://blog1.valeriy-onuchin.workers.dev/)
+*   **GitVerse (зеркало кода):** [gitverse.ru/x2v0/blog](https://gitverse.ru/x2v0/blog)
+*   **Telegram:** [t.me/x2v0_blog](https://t.me/x2v0_blog)
+*   **VK (ВКонтакте):** [vk.ru/club244007116](https://vk.ru/club244007116)
+
+---
+
+
 Полностью автоматизированный статический блог на GitHub Pages. Разработан для ведения блога 100% с мобильного телефона (Termux) без использования ПК.
 
 ## 🚀 Главные фичи
@@ -58,18 +73,6 @@ echo -n "-ВАШ_ID_ГРУППЫ" > ~/.vk_group_id
 *   Python 3.10+
 *   Git
 *   Termux (для мобильной разработки)
-
-## 🌍 Зеркала блога (бесплатные площадки)
-
-Блог автоматически синхронизируется на несколько площадок:
-
-1. **GitHub Pages** (основная): [x2v0.github.io/blog](https://x2v0.github.io/blog/)
-2. **Codeberg Pages** (резервная): [x2v0.codeberg.page/blog](https://x2v0.codeberg.page/blog/)
-3. **Layero** (с авто-деплоем): [x2v0.layero.app](https://x2v0.layero.app/)
-4. **Cloudflare Pages** (через VPN): [blog1.valeriy-onuchin.workers.dev](https://blog1.valeriy-onuchin.workers.dev/)
-5. **GitVerse** (зеркало кода): [gitverse.ru/x2v0/blog](https://gitverse.ru/x2v0/blog)
-
----
 
 ## 🔗 Ссылки
 
