@@ -32,19 +32,6 @@ def generate_sitemap():
     print('✅ sitemap.xml обновлен.')
 
 
-# Генерация поискового индекса (полный текст всех постов)
-search_data = []
-for p in index:
-    post_file = f"posts/{p['slug']}.json"
-    if os.path.exists(post_file):
-        with open(post_file, 'r', encoding='utf-8') as pf:
-            body_text = json.load(pf).get('body', '')
-            # Очищаем от Markdown-символов для поиска
-            clean_text = re.sub(r'[#*`>]', '', body_text).lower()
-            search_data.append({'id': p['id'], 'text': clean_text})
-with open('search-index.json', 'w', encoding='utf-8') as sf:
-    json.dump(search_data, sf, ensure_ascii=False)
-print('✅ search-index.json обновлен.')
 def generate_rss():
     if not os.path.exists('index.json'):
         return
@@ -295,10 +282,24 @@ with open(f'posts/{slug}.json', 'w', encoding='utf-8') as f:
 with open('index.json', 'w', encoding='utf-8') as f:
     json.dump(index, f, ensure_ascii=False, indent=2)
 
+# Генерация поискового индекса (полный текст всех постов)
+search_data = []
+for p in index:
+    post_file = f"posts/{p['slug']}.json"
+    if os.path.exists(post_file):
+        with open(post_file, 'r', encoding='utf-8') as pf:
+            body_text = json.load(pf).get('body', '')
+            # Очищаем от Markdown-символов для поиска
+            clean_text = re.sub(r'[#*`>]', '', body_text).lower()
+            search_data.append({'id': p['id'], 'text': clean_text})
+with open('search-index.json', 'w', encoding='utf-8') as sf:
+    json.dump(search_data, sf, ensure_ascii=False)
+print('✅ search-index.json обновлен.')
+
 generate_rss()
 generate_sitemap()
 send_to_telegram(title, excerpt, body, post_id)
-    send_to_vk(title, excerpt, post_id)
+send_to_vk(title, excerpt, post_id)
 
 print('📦 Отправляем на GitHub...')
 try:
