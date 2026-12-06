@@ -9,57 +9,12 @@
     "discussion_number": null
   },
   {
-    "id": "post-34",
-    "slug": "kak-sozdat-blog-na-github-pages-poshagovaya-instru",
-    "title": "Как создать блог на GitHub Pages: пошаговая инструкция",
-    "author": "x2v0",
-    "excerpt": "Часто слышу: «Зачем писать свой блог, если есть VC, Habr или Telegram?». Ответ простой: контроль. Здесь нет алгоритмов, которые решают, увидят ли...",
-    "date": "2026-12-06 10:46",
-    "discussion_number": null
-  },
-  {
-    "id": "post-33",
-    "slug": "test-polnogo-payplayna",
-    "title": "Тест полного пайплайна",
-    "author": "x2v0",
-    "excerpt": "Этот пост создан для проверки того, как работает автоматическая рассылка во все каналы сразу. Если вы читаете это в Telegram или ВКонтакте, значит,...",
-    "date": "2026-12-06 09:43",
-    "discussion_number": null
-  },
-  {
     "id": "post-32",
     "slug": "test-kartinok-i-koda",
     "title": "Тест картинок и кода",
     "author": "x2v0",
     "date": "2026-12-05 21:00",
     "excerpt": "А вот и картинка для Telegram: А теперь блок кода с подсветкой: А это инлайн-код: print('test')....",
-    "discussion_number": null
-  },
-  {
-    "id": "post-31",
-    "slug": "ura-kanal-rabotaet",
-    "title": "Ура, канал работает!",
-    "author": "x2v0",
-    "date": "2026-12-05 20:48",
-    "excerpt": "Этот пост должен появиться в вашем Telegram-канале @x2v0_blog. Если вы это читаете, значит полный текст успешно улетает в канал. Теперь блог и...",
-    "discussion_number": null
-  },
-  {
-    "id": "post-30",
-    "slug": "test-dublirovaniya-v-telegram",
-    "title": "Тест дублирования в Telegram",
-    "author": "x2v0",
-    "date": "2026-12-05 20:47",
-    "excerpt": "Этот пост создан, чтобы проверить, как работает отправка полного текста в канал @x2v0_blog. Если вы читаете это сообщение в Telegram, значит, наш...",
-    "discussion_number": null
-  },
-  {
-    "id": "post-29",
-    "slug": "polnyy-avtopilot-telegram-i-git-v-publish-py",
-    "title": "Полный автопилот: Telegram и Git в publish.py",
-    "author": "x2v0",
-    "date": "2026-12-05 20:27",
-    "excerpt": "Мы перешли на новый уровень автоматизации! Теперь процесс публикации постов максимально автоматизирован. Что изменилось? Раньше после написания...",
     "discussion_number": null
   },
   {
