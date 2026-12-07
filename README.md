@@ -7,6 +7,7 @@
 3. **Codeberg Pages:** [x2v0.codeberg.page/blog](https://x2v0.codeberg.page/blog/)
 4. **Layero:** [x2v0.layero.app](https://x2v0.layero.app/)
 5. **htmlkin.ru:** [x2v0.htmlkin.ru](https://x2v0.htmlkin.ru/)
+
 *Доказательство, что наш блог 100% статика.
 Блог загружается в виде zip файла.*
 6. **Cloudflare (через VPN):** [blog1.valeriy-onuchin.workers.dev](https://blog1.valeriy-onuchin.workers.dev/)
