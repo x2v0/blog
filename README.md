@@ -6,7 +6,9 @@
 2. **GitLab Pages:** [xtovo.gitlab.io/blog](https://xtovo.gitlab.io/blog/)
 3. **Codeberg Pages:** [x2v0.codeberg.page/blog](https://x2v0.codeberg.page/blog/)
 4. **Layero:** [x2v0.layero.app](https://x2v0.layero.app/)
-5. **htmlkin.ru:** [x2v0.htmlkin.ru](https://x2v0.htmlkin.ru/) - доказательство, что наш блог 100% статика. Он загружается в виде zip файлаб
+5. **htmlkin.ru:** [x2v0.htmlkin.ru](https://x2v0.htmlkin.ru/)
+*Доказательство, что наш блог 100% статика.
+Блог загружается в виде zip файла.*
 6. **Cloudflare (через VPN):** [blog1.valeriy-onuchin.workers.dev](https://blog1.valeriy-onuchin.workers.dev/)
 7. **GitVerse Pages:** [x2v0.gitverse.site/blog](https://x2v0.gitverse.site/blog)
 8. **Telegram:** [t.me/x2v0_blog](https://t.me/x2v0_blog)
