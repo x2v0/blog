@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-37",
+    "slug": "kak-my-sobrali-matreshku-5-android-apk-iz-odnoy-ko",
+    "title": "Как мы собрали «Матрешку»: 5 Android APK из одной кодовой базы на Go за 2 минуты",
+    "author": "x2v0",
+    "excerpt": "Привет! Это снова я, и я всё еще пишу код прямо с телефона в Termux. Недавно меня забанили на Хабре за «100% vibe coding», так что теперь будем...",
+    "date": "2026-12-07 22:09",
+    "discussion_number": null
+  },
+  {
     "id": "post-36",
     "slug": "sozdanie-bloga-na-github-pages-ot-klonirovaniya-do",
     "title": "Создание блога на GitHub Pages: от клонирования до полного нуля",
