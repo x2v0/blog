@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-38",
+    "slug": "sluchayno-li-m-sovershaem-revolyutsiyu-stroim-besp",
+    "title": "Случайно ли мы совершаем революцию? Строим бесплатный Claude Code на телефоне",
+    "author": "x2v0",
+    "excerpt": "Привет! Это снова я, и мы всё еще пишем код прямо с телефона. В прошлый раз мы собрали «Матрешку» — систему, которая делает 5 разных Android APK из...",
+    "date": "2026-12-07 23:50",
+    "discussion_number": null
+  },
+  {
     "id": "post-37",
     "slug": "kak-my-sobrali-matreshku-5-android-apk-iz-odnoy-ko",
     "title": "Как мы собрали «Матрешку»: 5 Android APK из одной кодовой базы на Go за 2 минуты",
