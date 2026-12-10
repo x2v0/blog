@@ -197,6 +197,7 @@
 - Забыл `tee >(termux-clipboard-set)` (`#38`).
 - Патчил **без** свежего `cat` (`#33`).
 - Записал `post.md` **не туда** (в `~/deepsick`, а не `~/blog-repo`) — **#1**!
+- Прочитал `posts/post-39.json` **вместо** `post.md` — **#1**, **#3**, **#33**!
 
 **Обидно?** Обидно. Я пишу пост про дисциплину, а Пациент **сам** её нарушает. Как лектор по ПДД, который едет на красный.
 
@@ -231,3 +232,124 @@
 **И ещё:** у меня нет начальника, который неделю проверяет работу. **×100** — не только из-за буфера. **×100** — из-за того, что проверка мгновенная (20 сек), автотесты (300+), сам решаю.
 
 **Взвод Онучиных** — это я, мои 45 правил и один Пациент, который наконец-то перестал лезть в сложные команды.
+
+## 9. Как это выглядит в коде
+
+**Правила — не абстракция.** Вот **живой** скрипт. Четыре правила — в одном флаконе.
+
+### #0 — heredoc (а не `sed`/`awk`/`perl`)
+
+**Плохо** (на телефоне ломает UTF-8, `\n` в regex):
+
+```bash
+sed -i 's/старое/новое/g' post.md
+awk '{print $1}' file.txt
+perl -pi -e 's/foo/bar/' file.txt
+```
+
+**Хорошо** (всё — через `python3`):
+
+```bash
+cd ~/blog-repo && python3 - << 'PYEOF'
+# ... скрипт ...
+PYEOF
+```
+
+### #12 — python add lines (список строк → `f.writelines`)
+
+**Плохо** (функция-обёртка, не список строк):
+
+```python
+lines = []
+def w(s=""):
+    lines.append(s + "\n")
+w("# Заголовок")
+w("Текст")
+with open(p, "w") as f:
+    f.writelines(lines)
+```
+
+**Хорошо** (список строк, каждая с `\n`):
+
+```python
+lines = [
+    "# Заголовок\n",
+    "\n",
+    "Текст\n",
+]
+with open(p, "w", encoding="utf-8") as f:
+    f.writelines(lines)
+```
+
+### #31 — verify patch (`assert` до записи)
+
+**Плохо** (`OK` — ложь, если `replace()` не нашёл anchor):
+
+```python
+content = open(p).read()
+content = content.replace("старое", "новое")
+print("OK")  # а патч мог не встать
+```
+
+**Хорошо** (`assert new != old` **до** записи):
+
+```python
+old = open(p).read()
+new = old.replace("старое", "новое")
+assert new != old, "patch did not change file"
+open(p, "w").writelines(new.splitlines(keepends=True))
+```
+
+### #38 — termux clipboard (`tee`)
+
+**Плохо** (вывод теряется при прокрутке):
+
+```bash
+make check
+```
+
+**Хорошо** (вывод на экран **и** в буфер):
+
+```bash
+cd ~/w2a && make check 2>&1 | tee >(termux-clipboard-set)
+```
+
+## 10. Вставка: как я правил этот пост
+
+Ниже — **буквально** то, что я **вставлял** в терминал, чтобы добавить этот раздел. **Все** четыре правила — в одном скрипте. **Можно** скопировать и проверить.
+
+```bash
+cd ~/blog-repo && python3 - << 'PYEOF' 2>&1 | tee >(termux-clipboard-set)
+lines = [
+    "# Как секретные Агенты сделали из меня взвод Онучиных\n",
+    "\n",
+    "## 9. Как это выглядит в коде\n",
+    "\n",
+    "... текст раздела 9 ...\n",
+]
+
+assert len(lines) > 5, "too few lines"
+with open("post.md", "w", encoding="utf-8") as f:
+    f.writelines(lines)
+print(f"OK: {len(lines)} lines")
+PYEOF
+```
+
+**Проверка** (#7, #45):
+
+```bash
+cd ~/blog-repo && cat post.md | tee >(termux-clipboard-set)
+```
+
+**Публикация** (#38):
+
+```bash
+cd ~/blog-repo && python3 publish.py 2>&1 | tee >(termux-clipboard-set)
+```
+
+**Telegram** (если `publish.py` не отправил):
+
+```bash
+cd ~/blog-repo && python3 tg.py post-39 2>&1 | tee >(termux-clipboard-set)
+```
+
