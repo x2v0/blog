@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-41",
+    "slug": "razrabotka-na-telefone-eto-ne-pro-bednost-a-pro-ef",
+    "title": "Разработка на телефоне — это не про бедность, а про эффективность",
+    "author": "x2v0",
+    "excerpt": "Привет! Это снова я, и я всё ещё пишу код с телефона в Termux. Сегодня — про цифры: ×16 и ×100. И почему это не про бедность, а про эффективность....",
+    "date": "2026-12-14 14:53",
+    "discussion_number": null
+  },
+  {
     "id": "post-40",
     "slug": "wta-shveytsarskiy-nozh-dlya-apk",
     "title": "wta: швейцарский нож для APK",
