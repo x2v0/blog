@@ -1,5 +1,14 @@
 [
   {
+    "id": "post-43",
+    "slug": "goshell-wta-android-studio-na-telefone-kak-alterna",
+    "title": "goshell + wta: Android Studio на телефоне — как альтернатива Claude Code",
+    "author": "x2v0",
+    "excerpt": "Контекст - Платформа: Android (Termux), 100% на телефоне, без ПК. - Цель: goshell — не бэкенд для wta, а LEGO-платформа (IDE-lite) — «Android Studio...",
+    "date": "2026-12-18 01:07",
+    "discussion_number": null
+  },
+  {
     "id": "post-42",
     "slug": "mtapi-lokalny-api-i-diagnostika-android-webview",
     "title": "MTAPI: локальный API и диагностика Android WebView",
