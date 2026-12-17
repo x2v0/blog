@@ -419,8 +419,8 @@ pre, code {
                 const title = node.title || 'Без названия';
                 const date = node.date || '';
                 const author = node.author || node.from || 'x2v0';
-                const editBtn = `<a href="https://github.com/x2v0/x2v0.github.io/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Редактировать">✏️</a>`;
-                const deleteBtn = `<a href="https://github.com/x2v0/x2v0.github.io/delete/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Удалить">🗑️</a>`;
+                const editBtn = `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Редактировать">✏️</a>`;
+                const deleteBtn = `<a href="https://github.com/x2v0/blog/delete/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Удалить">🗑️</a>`;
                 div.innerHTML = `
                     <div class="post-header">
                         <span>${author}</span>
@@ -611,7 +611,7 @@ pre, code {
             const adminBar = document.createElement('div');
             adminBar.className = 'admin-float';
             adminBar.innerHTML = `
-                <a href="https://github.com/x2v0/x2v0.github.io/discussions" target="_blank">
+                <a href="https://github.com/x2v0/blog/discussions" target="_blank">
                     <svg height="20" viewBox="0 0 16 16" width="20" fill="currentColor"><path d="M1.75 1h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25v-8.5C0 1.784.784 1 1.75 1ZM1.5 2.75v8.5c0 .138.112.25.25.25h2.5a.75.75 0 0 1 .75.75v1.19l2.72-2.72a.75.75 0 0 1 .53-.22h5.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25Z"></path></svg>
                     Управление комментариями
                 </a>
