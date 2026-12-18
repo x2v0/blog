@@ -80,10 +80,15 @@
         }
         .post-subject {
             font-size: 1.4rem;
-            color: var(--text);
+            color: var(--accent);
             font-weight: bold;
             margin-bottom: 15px;
             cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .post-subject:hover {
+            text-decoration: underline;
+            opacity: 0.85;
         }
         .post-preview {
             color: var(--text-muted);
