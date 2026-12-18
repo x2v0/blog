@@ -473,6 +473,7 @@ pre, code {
                     console.error('Ошибка загрузки счетчиков:', e);
                     return;
                 }
+            }
             if (!counters) return;
             allPosts.forEach((post, idx) => {
                 const discNum = post.discussion_number;
