@@ -83,6 +83,7 @@
             color: var(--text);
             font-weight: bold;
             margin-bottom: 15px;
+            cursor: pointer;
         }
         .post-preview {
             color: var(--text-muted);
@@ -426,7 +427,7 @@ pre, code {
                         <span>${author}</span>
                         <span>${date}</span>
                     </div>
-                    <div class="post-subject">${highlight(title, currentQuery)}</div>
+                    <div class="post-subject" onclick="loadFullPost('${node.slug}', 'full-${idx}', ${idx})" title="Читать полностью">${highlight(title, currentQuery)}</div>
                     <div class="post-preview" id="preview-${idx}">${highlight(preview, currentQuery)}</div>
                     <div class="post-full" id="full-${idx}"></div>
                     <div class="actions">
