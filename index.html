@@ -336,7 +336,7 @@ pre, code {
             const originalText = btn ? btn.innerText : '';
             const showSuccess = () => {
                 if (btn) {
-                    btn.innerText = '✅ Скопировано';
+                    btn.innerText = '✅';
                     setTimeout(() => { btn.innerText = originalText; }, 2000);
                 }
             };
@@ -346,7 +346,7 @@ pre, code {
                 text = fullContainer.innerText;
             } else {
                 try {
-                    if (btn) btn.innerText = 'Загрузка...';
+                    if (btn) btn.innerText = '⏳';
                     const res = await fetch(`posts/${node.slug}.md`);
                     const data = await res.text();
                     text = data;
@@ -378,7 +378,7 @@ pre, code {
             navigator.clipboard.writeText(url).then(() => {
                 if (e && e.currentTarget) {
                     const originalText = e.currentTarget.innerText;
-                    e.currentTarget.innerText = '✅ Скопировано';
+                    e.currentTarget.innerText = '✅';
                     setTimeout(() => { e.currentTarget.innerText = originalText; }, 2000);
                 }
             });
@@ -430,10 +430,10 @@ pre, code {
                     <div class="post-preview" id="preview-${idx}">${highlight(preview, currentQuery)}</div>
                     <div class="post-full" id="full-${idx}"></div>
                     <div class="actions">
-                        <button class="btn" id="toggle-btn-${idx}" onclick="loadFullPost('${node.slug}', 'full-${idx}', ${idx})">Читать полностью</button>
-                        <button class="btn" onclick="copyLink(event, '${node.id}')">🔗 Поделиться</button>
-                        <button class="btn" onclick="copyPostText(event, '${node.id}')">📋 Копировать</button>
-                        <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}">💬 Комментарии</a>
+                        <button class="btn" id="toggle-btn-${idx}" onclick="loadFullPost('${node.slug}', 'full-${idx}', ${idx})" title="Читать полностью">📖</button>
+                        <button class="btn" onclick="copyLink(event, '${node.id}')" title="Поделиться">🔗</button>
+                        <button class="btn" onclick="copyPostText(event, '${node.id}')" title="Копировать">📋</button>
+                        <a href="comments.html?id=${node.id}" class="btn" id="comment-btn-${idx}" title="Комментарии">💬</a>
                         ${editBtn}
                         ${deleteBtn}
                     </div>
@@ -630,11 +630,11 @@ pre, code {
                 if (container.style.display === 'block') {
                     container.style.display = 'none';
                     if (preview) preview.style.display = 'block';
-                    if (btn) btn.innerText = 'Читать полностью';
+                    if (btn) btn.innerText = '📖';
                 } else {
                     container.style.display = 'block';
                     if (preview) preview.style.display = 'none';
-                    if (btn) btn.innerText = 'Свернуть';
+                    if (btn) btn.innerText = '⏫';
                 }
                 return;
             }
@@ -642,7 +642,7 @@ pre, code {
             try {
                 container.style.display = 'block';
                 if (preview) preview.style.display = 'none';
-                if (btn) btn.innerText = 'Загрузка...';
+                if (btn) btn.innerText = '⏳';
                 container.dataset.loading = 'true';
                 
                 const res = await fetch(`posts/${slug}.md`);
@@ -688,7 +688,7 @@ pre, code {
 
                 
                 delete container.dataset.loading;
-                if (btn) btn.innerText = 'Свернуть';
+                if (btn) btn.innerText = '⏫';
 
                 // Автоскролл для первого поста при глубоком поиске
                 if (isDeepSearch && idx === 0) {
@@ -703,7 +703,7 @@ pre, code {
             } catch (e) {
                 container.innerHTML = '<p style="color:red">Ошибка загрузки поста.</p>';
                 delete container.dataset.loading;
-                if (btn) btn.innerText = 'Ошибка';
+                if (btn) btn.innerText = '⚠️';
             }
         }
 
