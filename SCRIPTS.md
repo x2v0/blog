@@ -95,9 +95,3 @@
 | `~/.yandex_app_password` | пароль Яндекс.Почты (IMAP) |
 | `~/git.txt` | GitHub-токен (GraphQL) |
 
-## Удалённые скрипты
-
-| Скрипт | Причина |
-|---|---|
-| `add_post.py` | дубль `publish.py` |
-| `update_guide_cf.py` | одноразовый, читал `posts/*.json` |
