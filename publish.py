@@ -241,16 +241,16 @@ if __name__ == '__main__':
             'id': post_id, 'slug': slug, 'title': title, 'author': 'x2v0',
             'excerpt': excerpt, 'date': date_now, 'discussion_number': None
         })
-    with open(f'posts/{slug}.json', 'w', encoding='utf-8') as f:
-        json.dump({'id': post_id, 'body': body}, f, ensure_ascii=False, indent=2)
+    with open(f'posts/{slug}.md', 'w', encoding='utf-8') as f:
+        f.write(body)
     with open('index.json', 'w', encoding='utf-8') as f:
         json.dump(index, f, ensure_ascii=False, indent=2)
     search_data = []
     for p in index:
-        post_file = f"posts/{p['slug']}.json"
+        post_file = f"posts/{p['slug']}.md"
         if os.path.exists(post_file):
             with open(post_file, 'r', encoding='utf-8') as pf:
-                body_text = json.load(pf).get('body', '')
+                body_text = pf.read()
                 clean_text = re.sub(r'[#*`>]', '', body_text).lower()
                 search_data.append({'id': p['id'], 'text': clean_text})
     with open('search-index.json', 'w', encoding='utf-8') as sf:

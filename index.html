@@ -347,9 +347,9 @@ pre, code {
             } else {
                 try {
                     if (btn) btn.innerText = 'Загрузка...';
-                    const res = await fetch(`posts/${node.slug}.json`);
-                    const data = await res.json();
-                    text = data.body;
+                    const res = await fetch(`posts/${node.slug}.md`);
+                    const data = await res.text();
+                    text = data;
                     if (btn) btn.innerText = originalText;
                 } catch (err) {
                     text = node.title + '\n\n' + node.excerpt + '\n\nЧитать: ' + window.location.origin + window.location.pathname + '#' + postId;
@@ -419,8 +419,8 @@ pre, code {
                 const title = node.title || 'Без названия';
                 const date = node.date || '';
                 const author = node.author || node.from || 'x2v0';
-                const editBtn = `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Редактировать">✏️</a>`;
-                const deleteBtn = `<a href="https://github.com/x2v0/blog/delete/main/posts/${node.slug}.json" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Удалить">🗑️</a>`;
+                const editBtn = `<a href="https://github.com/x2v0/blog/edit/main/posts/${node.slug}.md" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Редактировать">✏️</a>`;
+                const deleteBtn = `<a href="https://github.com/x2v0/blog/delete/main/posts/${node.slug}.md" target="_blank" class="btn" style="border:none; opacity:0.6; padding: 6px;" title="Удалить">🗑️</a>`;
                 div.innerHTML = `
                     <div class="post-header">
                         <span>${author}</span>
@@ -662,11 +662,11 @@ pre, code {
                 if (btn) btn.innerText = 'Загрузка...';
                 container.dataset.loading = 'true';
                 
-                const res = await fetch(`posts/${slug}.json`);
-                const data = await res.json();
+                const res = await fetch(`posts/${slug}.md`);
+                const data = await res.text();
                 
         if (typeof marked !== 'undefined') {
-            container.innerHTML = marked.parse(data.body);
+            container.innerHTML = marked.parse(data);
             if (typeof hljs !== 'undefined') { hljs.highlightAll(); }
 
             // Подсветка поискового запроса в полном тексте
@@ -699,7 +699,7 @@ pre, code {
                 });
             }
         } else {
-            container.innerHTML = '<pre>' + data.body + '</pre>';
+            container.innerHTML = '<pre>' + data + '</pre>';
             console.error('Библиотека marked не загружена!');
         }
 
