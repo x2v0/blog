@@ -452,45 +452,27 @@ pre, code {
                 counters = JSON.parse(localStorage.getItem(cacheKey) || '{}');
             }
             if (!counters) {
-                const query = `
-                    query {
-                        repository(owner: "x2v0", name: "x2v0.github.io") {
-                            discussions(first: 100) {
-                                nodes {
-                                    number
-                                    comments { totalCount }
-                                    reactions { totalCount }
-                                }
-                            }
-                        }
-                    }
-                `;
                 try {
-                    const res = await fetch('https://api.github.com/graphql', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ query })
-                    });
-                    const json = await res.json();
-                    if (json.data && json.data.repository.discussions.nodes) {
+                    const res = await fetch('https://api.github.com/repos/x2v0/x2v0.github.io/discussions?per_page=100');
+                    const list = await res.json();
+                    if (Array.isArray(list)) {
                         counters = {};
-                        json.data.repository.discussions.nodes.forEach(d => {
+                        list.forEach(d => {
                             counters[d.number] = {
-                                comments: d.comments.totalCount,
-                                reactions: d.reactions.totalCount
+                                comments: d.comments,
+                                reactions: d.reactions ? d.reactions.total_count : 0
                             };
                         });
                         localStorage.setItem(cacheKey, JSON.stringify(counters));
                         localStorage.setItem(cacheTimeKey, now.toString());
                     } else {
-                        console.warn('GitHub API response:', json);
+                        console.warn('GitHub API response:', list);
                         return;
                     }
                 } catch (e) {
                     console.error('Ошибка загрузки счетчиков:', e);
                     return;
                 }
-            }
             if (!counters) return;
             allPosts.forEach((post, idx) => {
                 const discNum = post.discussion_number;
