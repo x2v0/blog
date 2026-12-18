@@ -11,6 +11,7 @@
 - [🔑 Настройка токенов для автопостинга](#-настройка-токенов-для-автопостинга)
 - [🛠 Требования](#-требования)
 - [📜 Скрипты](SCRIPTS.md)
+- [📡 RSS](#-rss)
 - [🔗 Ссылки](#-ссылки)
 ## 🌍 Все площадки и соцсети:
 
@@ -93,8 +94,13 @@ echo -n "-ВАШ_ID_ГРУППЫ" > ~/.vk_group_id
 
 Полное описание всех скриптов и аргументов — в [SCRIPTS.md](SCRIPTS.md).
 
+## 📡 RSS
+
+Подписка на обновления: [rss.xml](https://x2v0.github.io/blog/rss.xml)
+
 ## 🔗 Ссылки
 
 *   Сайт: [x2v0.github.io/blog](https://x2v0.github.io/blog/)
+*   RSS: [x2v0.github.io/blog/rss.xml](https://x2v0.github.io/blog/rss.xml)
   *   Исходники: [github.com/x2v0/blog](https://github.com/x2v0/blog)
 * Подробный пост по клонированию : https://x2v0.github.io/blog/#post-36
