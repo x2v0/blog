@@ -10,6 +10,16 @@
 - **Компилятор проверяет бесплатно.** ИИ пишет код — `go build` ловит ошибки типов/синтаксиса до запуска. Это и есть «дешёвая проверка».
 - **Нет Gradle.** `wta build` собирает APK через `javac → d8 → aapt2 → sign` (~20 сек), без Gradle-демона и без Android Studio.
 - **Один процесс.** Сервер живёт внутри APK, общается с Java-мостом через `Process` + JSON-RPC (`JavaBridge`), а с фронтендом — по HTTP на `127.0.0.1`.
+
+Пример запуска Go из Java (без JNI):
+
+    cd go && CGO_ENABLED=0 GOOS=android GOARCH=arm64 go build -o ../dist/app ./cmd/server
+    cp dist/app android/app/src/main/jniLibs/arm64-v8a/libapp-server.so
+
+    Process p = Runtime.getRuntime().exec(new String[]{
+        getApplicationInfo().nativeLibraryDir + "/libapp-server.so",
+        "-addr", "127.0.0.1:8333"
+    });
 - **Тесты — часть сборки.** `go test ./...` — это не «отдельный этап», а та же команда, что и сборка.
 
 ## Frontend: vanilla HTML/JS/CSS
@@ -29,6 +39,18 @@
 - **Мост:** `JavaBridge` + `AndroidApiImpl` (2 060 строк) — 60+ методов Android (battery, wifi, sms_list, camera_photo, sensors…).
 - **Frontend:** vanilla WebView — панель отладки (2 881 строка JS), без фреймворков.
 - **Проверка:** 65/65 имён вызовов Go с обработчиком в Java, 62/62 JS-теста, `dispatch` на 63 операции.
+
+Доступ к файлам через SAF (Unix-сокет, без разрешений):
+
+    b, _ := safblob.OpenBucket("saf://@app-saf/tree/primary%3ADocuments")
+    data, _ := b.ReadAll(ctx, "notes.md")
+
+Скриншоты (собрано и запущено на телефоне):
+
+![mtapi — экран 1](images/mtapi-1.png)
+![mtapi — экран 2](images/mtapi-2.png)
+![mtapi — экран 3](images/mtapi-3.png)
+![mtapi — экран 4](images/mtapi-4.png)
 
 Это не «демо» — это инструмент, который можно проверить на живом устройстве. И он собран на телефоне, без ПК, без Android Studio.
 
