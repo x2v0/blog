@@ -20,6 +20,9 @@
         getApplicationInfo().nativeLibraryDir + "/libapp-server.so",
         "-addr", "127.0.0.1:8333"
     });
+
+**Фокус с переименованием `exe` → `.so`.** Go-бинарник, собранный под `GOOS=android GOARCH=arm64`, переименовывается в `libapp-server.so` и кладётся в `jniLibs/arm64-v8a/`. Android при установке распаковывает его в `nativeLibraryDir`, и Java запускает его через `Runtime.exec()` — как обычный процесс. Никакого JNI, CGO, NDK. Это и есть тот самый трюк, который позволяет держать Go-сервер внутри APK.
+
 - **Тесты — часть сборки.** `go test ./...` — это не «отдельный этап», а та же команда, что и сборка.
 
 ## Frontend: vanilla HTML/JS/CSS
@@ -73,4 +76,4 @@
 - [wta](https://github.com/x2v0/w2a)
 - [deepsick](https://github.com/x2v0/deepsick)
 - [AGENTS.md — правила deepsick](https://github.com/x2v0/deepsick/blob/main/AGENTS.md)
-- [Разработка на телефоне — это не про бедность, а про скорость проверки](https://x2v0.github.io/blog/#post-41)
+- [Разработка на телефоне — это не про бедность, а про скорость проверки](https://www.linux.org.ru/articles/ai/18444209)
