@@ -92,10 +92,14 @@ https://ru.wikipedia.org/wiki/Теоремы_Гёделя_о_неполноте
 И заодно напоминание, что человек всё ещё нужен. Не как тот, кто пишет. А как тот, кто решает, что правильно.
 
 ### Ссылки:
-Математика разработки с ИИ (Хабр) https://habr.com/ru/articles/1116198/
+Математика разработки с ИИ (Хабр) 
+https://habr.com/ru/articles/1116198/
 
-Harness Engineering (китайский) https://yaklang.com/blog/harness-engineering-and-scaling-irify/
+Harness Engineering (китайский) 
+https://yaklang.com/blog/harness-engineering-and-scaling-irify/
 
-AGENTS.md — правила deepsick https://github.com/x2v0/deepsick/blob/main/AGENTS.md
+AGENTS.md — правила deepsick 
+https://github.com/x2v0/deepsick/blob/main/AGENTS.md
 
-TEST.md — философия тестирования https://github.com/x2v0/deepsick/blob/main/TEST.md
+TEST.md — философия тестирования 
+https://github.com/x2v0/deepsick/blob/main/TEST.md
