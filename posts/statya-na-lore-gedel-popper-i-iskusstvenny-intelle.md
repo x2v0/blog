@@ -101,3 +101,6 @@ https://github.com/x2v0/deepsick/blob/main/AGENTS.md
 
 TEST.md — философия тестирования \
 https://github.com/x2v0/deepsick/blob/main/TEST.md
+
+English version
+https://zenodo.org/records/25541075?preview_file=godel-popper-ai-en.md
